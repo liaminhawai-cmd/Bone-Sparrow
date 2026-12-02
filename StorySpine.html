@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Folio: timed slides</title>
+<style>
+:root{
+  /* The grammar session decks' slide colours, as in SonnetsDeck.html. */
+  --maroon:#8C072D; --ink:#212121; --tint:#F7F0F1; --line:#E6D8DA;
+  --grey:#888888; --grey-text:#6B6B6B;
+  --frame:#1c1c1c; --frame-ink:#c8c3c3; --frame-hi:#2e2e2e;
+  --font:Aptos,'Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{background:var(--frame);font-family:var(--font);color:var(--ink);display:flex;flex-direction:column}
+
+/* ---- control strip ---- */
+#bar{flex:0 0 auto;display:flex;align-items:center;gap:2px;padding:0 8px;min-height:40px;flex-wrap:wrap;
+     color:var(--frame-ink)}
+#bar .sp{flex:1}
+#count{font-size:13px;font-weight:600;min-width:48px;text-align:right;padding-right:8px;
+       font-variant-numeric:tabular-nums}
+#fast{font-size:13px;font-weight:700;color:#f3c6d1;padding:0 8px}
+.btn{padding:0 12px;border:1px solid transparent;border-radius:6px;font:600 13px/1 var(--font);
+     cursor:pointer;background:transparent;color:var(--frame-ink);min-height:40px;min-width:40px}
+.btn:hover:not(:disabled){background:var(--frame-hi);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn-primary{color:#fff;border-color:#4a4a4a;min-width:84px}
+.btn[aria-pressed="true"]{background:#5a1326;border-color:#5a1326;color:#fff}
+.menulink{color:var(--frame-ink);font-weight:600;text-decoration:none;font-size:13px;padding:0 10px;
+          min-height:40px;display:inline-flex;align-items:center}
+.menulink:hover{color:#fff;text-decoration:underline}
+:focus-visible{outline:2px solid #f3c6d1;outline-offset:2px}
+
+/* ---- the slide: a 16:9 box letterboxed in the window.
+   --k is the slide width over 1280, set by size(). ---- */
+#frame{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+#slide{--k:1;position:relative;flex:0 0 auto;background:#fff;overflow:hidden;
+       display:grid;grid-template-rows:calc(var(--k)*108px) minmax(0,1fr) calc(var(--k)*40px);
+       padding:0 calc(var(--k)*56px) 0 calc(var(--k)*72px)}
+#hd{min-width:0;padding-top:calc(var(--k)*24px)}
+#h{margin:0;font-size:calc(var(--k)*32px);font-weight:700;color:var(--maroon);line-height:1.2}
+#sub{margin:calc(var(--k)*8px) 0 0;font-size:calc(var(--k)*24px);font-style:italic;color:var(--grey-text);
+     line-height:1.25;min-height:1.25em}
+
+/* The stage: what to do on the left; the clock and the run of steps on the right. */
+#stage{min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--k)*290px);
+       column-gap:calc(var(--k)*40px)}
+.is-start #stage{grid-template-columns:minmax(0,1fr)}
+.is-start #side{display:none}
+/* The side-by-side table needs the width, so its clock and column are narrower. */
+.is-compare #stage{grid-template-columns:minmax(0,1fr) calc(var(--k)*200px);column-gap:calc(var(--k)*24px)}
+.is-compare #time{font-size:calc(var(--k)*64px)}
+.is-compare #run{font-size:calc(var(--k)*14px)}
+#wrap{min-width:0;align-self:center}
+#ft{display:flex;align-items:center;font-size:calc(var(--k)*15px);color:var(--grey-text);font-style:italic}
+
+/* ---- what the slide says ---- */
+.big{font-size:2.3em;font-weight:700;color:var(--maroon);line-height:1.08;margin:0 0 .35em}
+.who{font-size:1.1em;line-height:1.25;margin:0 0 .4em}
+.who b{color:var(--maroon)}
+.what{font-size:1em;line-height:1.3;margin:0 0 .7em}
+.note{font-size:.7em;font-style:italic;color:var(--grey-text);margin:-.3em 0 .8em}
+.model{font-size:.7em;line-height:1.35;margin:0;color:var(--grey-text);
+       border-left:calc(var(--k)*5px) solid var(--line);padding-left:.7em}
+.model b{color:var(--ink);font-style:normal;margin-right:.3em}
+.model i{color:var(--ink)}
+.mlist{margin:0;padding:0;list-style:none;line-height:1.35}
+.mlist li{display:grid;grid-template-columns:1.5em minmax(0,1fr);margin-bottom:.2em}
+.mlist .n{color:var(--grey);font-weight:700}
+.mlist .p{color:var(--maroon);font-weight:700}
+.cmp{border-collapse:collapse;width:100%;line-height:1.25}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:.28em .5em;border-bottom:1px solid var(--line)}
+.cmp thead th{color:var(--maroon);font-size:.9em;border-bottom:2px solid var(--maroon)}
+.cmp tbody th{color:var(--maroon);white-space:nowrap;width:1%}
+.cmp tbody th .n{color:var(--grey);margin-right:.4em}
+.plan{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:1.2em;row-gap:.15em;
+      font-size:.8em;margin:0 0 1em}
+.plan .m{color:var(--grey-text);font-variant-numeric:tabular-nums;text-align:right}
+.go{font:700 1.1em/1 var(--font);color:#fff;background:var(--maroon);border:0;border-radius:.3em;
+    padding:.55em 1.1em;cursor:pointer;min-height:44px}
+.go:hover{background:#6f0524}
+
+/* ---- the clock ---- */
+#side{min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--k)*18px)}
+#clock{text-align:center}
+#time{font-size:calc(var(--k)*96px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+#clock.paused #time{color:var(--grey)}
+#prog{height:calc(var(--k)*8px);background:var(--line);border-radius:calc(var(--k)*4px);overflow:hidden;
+      margin-top:calc(var(--k)*10px)}
+#prog i{display:block;height:100%;width:0;background:var(--maroon);transition:width .3s linear}
+#state{font-size:calc(var(--k)*18px);color:var(--grey-text);margin-top:calc(var(--k)*6px);min-height:1.3em}
+
+/* ---- the run of steps in this part of the lesson ---- */
+#run{margin:0;padding:0;list-style:none;font-size:calc(var(--k)*17px);line-height:1.2}
+#run li{display:grid;grid-template-columns:1.3em minmax(0,1fr) auto;column-gap:.35em;align-items:baseline;
+        padding:calc(var(--k)*4px) 0;border-bottom:1px solid var(--line)}
+#run li:last-child{border-bottom:0}
+#run .t{color:var(--grey);text-align:center}
+#run .m{color:var(--grey-text);font-size:.85em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#run li.done{color:var(--grey)}
+#run li.done .t{color:var(--grey)}
+#run li.now{font-size:1.4em;font-weight:700;color:var(--maroon)}
+#run li.now .m{color:var(--maroon)}
+
+/* ---- teacher notes ---- */
+#notes{flex:0 0 auto;display:none;max-height:36vh;overflow:auto;background:#fff;border-top:1px solid #d4cfc2;
+       padding:10px 18px 12px;font-size:15px;line-height:1.5}
+body.notes #notes{display:block}
+.nrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:4px 0;border-bottom:1px solid #e6e1d6}
+.nrow:last-child{border-bottom:0}
+.nrow b{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#655f55;padding-top:2px}
+.broken{color:#a83232;font-size:18px;white-space:pre-wrap}
+
+#wrap{animation:fade .3s ease}
+@keyframes fade{from{opacity:.3}to{opacity:1}}
+@media screen and (max-width:860px){
+  .nrow{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  #wrap{animation:none}
+  #prog i{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="bar">
+  <a class="menulink" href="index.html">&#8962; Year 7 English</a>
+  <span aria-hidden="true" style="color:#8a8378">&rsaquo;</span>
+  <a class="menulink" href="WritingFolio.html">Writing Folio</a>
+  <span class="sp"></span>
+  <span id="fast" hidden></span>
+  <span id="count" aria-live="polite"></span>
+  <button class="btn" id="bBack" type="button">&larr; Back</button>
+  <button class="btn btn-primary" id="bGo" type="button">Start</button>
+  <button class="btn" id="bMore" type="button">+1 min</button>
+  <button class="btn" id="bSkip" type="button">Skip &rarr;</button>
+  <button class="btn" id="bMute" type="button" aria-pressed="false">Sound on</button>
+  <button class="btn" id="bNotes" type="button" aria-pressed="false" aria-controls="notes">Notes</button>
+</div>
+<div id="frame">
+  <section id="slide">
+    <header id="hd"><h1 id="h"></h1><p id="sub"></p></header>
+    <main id="stage">
+      <div id="wrap"></div>
+      <div id="side">
+        <div id="clock" role="timer" aria-live="off">
+          <div id="time">0:00</div>
+          <div id="prog"><i></i></div>
+          <div id="state"></div>
+        </div>
+        <ol id="run" aria-label="Steps in this part"></ol>
+      </div>
+    </main>
+    <footer id="ft"></footer>
+  </section>
+</div>
+<aside id="notes" aria-label="Teacher notes"></aside>
+<script>
+"use strict";
+/* ======================= CONTENT: edit here =======================
+   A Story Spine lesson (Kenn Adams's improv tool). The warm-up is blind:
+   nothing on screen names the spine or shows an example until the reveal
+   slide, after the sharing. Keep it that way when editing: the page title,
+   the start screen and the warm-up column do not say "story spine".
+   SPINE   the classic stems, for the warm-up game.
+   JOBS    the writing stems, which suit a small story as well as a big one:
+           [big text on the slide, short label for the side column].
+   EDWARD, SNOW   the two worked examples, real stories in our own words.
+           Edward Scissorhands is the film the class studied. Snow White is
+           told small: only the poisoned-apple scene. Its details were
+           checked against Little Snow-white, Household Tales by Brothers
+           Grimm, translated by Margaret Hunt, Project Gutenberg #5314
+           (tale 53). Gutenberg #2591 has a different translation, where the
+           tale is called Snowdrop and the apple is not cut white and red.
+   GROWN   the model line on each writing slide: [story, line].
+   SLIDES  one object per slide, in lesson order. Every timed slide has
+           mins, part (the side column lists the slides of the same part)
+           and col (its name in that column).
+     start    the first screen; no clock.
+     warm     big, who (Partner A or B), what. Optional step (1 to 7): it
+              fills "big" with the classic stem.
+     share, read, finish   big, what.
+     reveal   Edward in the classic stems: the name is first shown here.
+     example  Snow White in the writing stems.
+     compare  the two stories side by side.
+     write    step, what, optional note. Big text from JOBS.
+   "notes" is the teacher strip (N): each row is [label, text]. A "Clock"
+   row (which minutes of the hour this slide covers) is added by the code.
+   The minutes must add up to LESSON, or the deck shows the problem instead
+   of a slide.
+   Test timing: StorySpine.html?fast makes every minute 3 seconds, and
+   ?fast=10 makes it 10 seconds. The control strip says so while it is on.
+   ================================================================== */
+const LESSON = 60;
+const SPINE = ["Once upon a time…","Every day…","Until one day…","Because of that…",
+               "Because of that…","Until finally…","And ever since then…"];
+const JOBS = [["Who and where","Who and where"],
+              ["Usually… / Normally…","Usually"],
+              ["But this time… / Then…","But this time"],
+              ["Because of that…","Because of that"],
+              ["Because of that…","Because of that"],
+              ["Until finally…","Until finally"],
+              ["Now… / Since then…","Now"]];
+const EDWARD = {
+  title:"Edward Scissorhands",
+  credit:"Edward Scissorhands, Tim Burton (1990)",
+  /* in the classic stems, on the reveal slide */
+  classic:[
+    "Once upon a time, a boy with scissors for hands lived alone in a dark mansion on a hill.",
+    "Every day, he clipped the hedges in the garden into shapes that nobody saw.",
+    "Until one day, Peg the Avon lady knocked on the door and took him home to the suburb.",
+    "Because of that, the neighbours lined up for his hedge shapes and haircuts.",
+    "Because of that, jealous Jim tricked him and turned the town against him.",
+    "Until finally, an angry crowd chased him back up the hill to the mansion.",
+    "And ever since then, snow falls on the town, from the ice he carves alone on the hill."],
+  /* in the writing stems, side by side with Snow White */
+  line:[
+    "A boy with scissors for hands lived alone in a dark mansion on a hill.",
+    "Usually he clipped the hedges in the garden into shapes that nobody saw.",
+    "Then Peg the Avon lady knocked on the door and took him home to the suburb.",
+    "Because of that, the neighbours lined up for his hedge shapes and haircuts.",
+    "Because of that, jealous Jim tricked him and turned the town against him.",
+    "Until finally, an angry crowd chased him back up the hill to the mansion.",
+    "Since then, snow falls on the town, from the ice he carves alone on the hill."]
+};
+const SNOW = {
+  title:"Snow White",
+  credit:"Brothers Grimm, Little Snow-white",
+  line:[
+    "Snow White was alone in the dwarfs’ cottage in the forest.",
+    "Usually the dwarfs went to the mountains each day and told her to let no one in.",
+    "But this time a country woman knocked, selling apples. It was the queen in disguise.",
+    "Because of that, Snow White would not open the door, so the woman cut an apple and ate the white half to show it was safe.",
+    "Because of that, Snow White reached out for the red half.",
+    "Until finally, she took one bite and fell to the ground.",
+    "Now the queen went home, and her mirror said she was the fairest at last."]
+};
+/* The model line on each writing slide: one step grown into a scene. The
+   small story is used where students do not need a big plot. */
+const GROWN = [
+  [EDWARD,"High on a hill, in a dark mansion, lived a boy with scissors for hands. He was pale and shy, and he had never been down the hill."],
+  [SNOW,"Usually the dwarfs left at dawn for the mountains. Every morning they told Snow White the same thing: let no one in. She nodded and shut the door behind them."],
+  [SNOW,"But this time there was a knock. Snow White looked out of the window. A country woman stood there with a basket of apples, one of them shining red."],
+  [SNOW,"Because of that, Snow White said she could not open the door. The woman only smiled, cut an apple in two and ate the white half herself."],
+  [SNOW,"Because of that, Snow White could not stop looking at the red half. It looked safe. Slowly, she reached out of the window and took it."],
+  [SNOW,"Until finally she bit into the apple. Before she had swallowed, she fell to the floor and did not move."],
+  [EDWARD,"Since then, snow falls on the town each winter. People say it comes from the ice Edward carves, alone on the hill."]
+];
+
+const SLIDES = [
+ { kind:"start",
+   notes:[
+     ["Before you start","Hand out the worksheet, one per student, side 1 up. Students need a pen. No laptops. Tell them not to turn the sheet over until you say."],
+     ["Do not say","Do not name today's tool or show any example before slide 12. The warm-up is a game; the name comes after it."],
+     ["Say","Today you play a story game with a partner, then you write your own story, one step at a time. The screen times each step. When you hear the gong, move on."],
+     ["Keys","Space: start or pause. Right arrow: skip to the next slide. Left arrow: back. N: these notes. M: sound off or on. StorySpine.html#5 opens slide 5."],
+     ["Clock","Each slide moves on by itself when its time runs out, with a soft gong. Press +1 min if the class needs longer, or Pause to stop the clock."],
+     ["If the projector fails","Read the stems from side 1 of the worksheet, then the steps on sides 2 to 4. Use a phone timer: 1 minute a line in the warm-up, 5 minutes a step in the writing."],
+     ["Test timing","StorySpine.html?fast runs every minute in 3 seconds, so you can watch the deck move on. ?fast=10 makes a minute 10 seconds. The control strip says Test timing while it is on."] ] },
+
+ { kind:"warm", part:"warm", col:"Pair up", mins:1,
+   big:"Pair up",
+   what:"Choose who is Partner A and who is Partner B.",
+   notes:[
+     ["Say","Find a partner beside you. Decide who is Partner A and who is Partner B. You will make up one story together, out loud. Each of you says one line at a time, and each line starts with the words on the screen."],
+     ["Watch for","An odd number: make one group of three. They take turns A, B, C."],
+     ["Do not say","Do not name the game or give an example. Let them find out what they made."] ] },
+
+ { kind:"warm", part:"warm", mins:1, step:1, who:"A",
+   what:"Say who your story is about, and where they are.",
+   notes:[
+     ["Say","Partner A starts. Finish the line out loud: Once upon a time, there was..."],
+     ["Watch for","Pairs writing instead of talking. This part is out loud; the sheet comes later."] ] },
+ { kind:"warm", part:"warm", mins:1, step:2, who:"B",
+   what:"Say what always happens.",
+   notes:[
+     ["Say","Partner B: Every day... What does the character always do?"],
+     ["Watch for","Students jumping straight to the action. Every day is the ordinary routine, before anything changes."] ] },
+ { kind:"warm", part:"warm", mins:1, step:3, who:"A",
+   what:"Say what changes.",
+   notes:[
+     ["Say","Partner A: Until one day... Something different happens."],
+     ["Watch for","A change with no link to the start. Ask the pair: how does this connect to your character?"] ] },
+ { kind:"warm", part:"warm", mins:1, step:4, who:"B",
+   what:"Say what happens because of the change.",
+   notes:[
+     ["Say","Partner B: Because of that... What happens because of the change?"],
+     ["Watch for","And then stories: events that just follow each other. Ask: why did that happen? The answer should be the line before."] ] },
+ { kind:"warm", part:"warm", mins:1, step:5, who:"A",
+   what:"Say what happens because of that.",
+   notes:[
+     ["Say","Partner A: Because of that... Make it bigger or harder."],
+     ["Watch for","The same check: is this caused by the line before it?"] ] },
+ { kind:"warm", part:"warm", mins:1, step:6, who:"B",
+   what:"Say how it ends.",
+   notes:[
+     ["Say","Partner B: Until finally... The biggest moment, and how the problem ends."],
+     ["Watch for","Endings that come from nowhere. Ask: does it end because of what happened before?"] ] },
+ { kind:"warm", part:"warm", mins:1, step:7, who:"A",
+   what:"Say what is different now.",
+   notes:[
+     ["Say","Partner A: And ever since then... How is life different now?"],
+     ["Paper","Pairs who finish early can jot their seven lines on side 1 of the worksheet."] ] },
+
+ { kind:"share", part:"talk", col:"Share with your table", mins:4,
+   big:"Share with your table",
+   what:"One pair at a time. Tell your story, line by line, taking turns.",
+   notes:[
+     ["Say","Each pair tells their story to the table. One pair after another. Listen for the Because of that lines."],
+     ["Timing","4 minutes. A table of six is three pairs, just over a minute each. If the gong goes before a table is done, let the last pair finish quickly."],
+     ["Do not say","Still no name. The next slide gives it."] ] },
+
+ { kind:"reveal", part:"talk", col:"What you made", mins:1,
+   notes:[
+     ["Say","What you just made is called a story spine. Seven steps, and every story you know fits them. Here is one you know: Edward Scissorhands."],
+     ["Do","Read the seven lines aloud. Pause on each Because of that."],
+     ["Ask","Why did the neighbours line up? (Because Peg brought Edward to the suburb.) Why did Jim turn the town against him? (Because Edward was so popular.) Each Because of that is caused by the line before it."],
+     ["Turn over","Students can turn the worksheet over now: both examples are at the top of side 2."],
+     ["Source","The Story Spine is an improv tool by Kenn Adams."] ] },
+
+ { kind:"example", part:"talk", col:"Snow White", mins:1,
+   notes:[
+     ["Say","Edward is a whole life and a whole town. A story spine can also be tiny. This is Snow White, but only one scene: one knock at one door."],
+     ["Point to","The words at the start of each line are new: Usually, But this time, Now. They fit a small story better than Until one day. You will use these in your writing."],
+     ["Source","Brothers Grimm, Little Snow-white (translated by Margaret Hunt). Retold here in plain words, step by step."] ] },
+
+ { kind:"compare", part:"talk", col:"Side by side", mins:1,
+   notes:[
+     ["Say","Same arc, different size: your story can be either."],
+     ["Point to","Read across row 3. Peg knocks on Edward's door; the queen knocks on Snow White's. Both are the moment that changes things. Then row 4: both are caused by row 3."],
+     ["Before the writing","Each student now writes on their own: their pair's story, a new big one, or a small one that happens in one room or one conversation. All are fine."] ] },
+
+ { kind:"write", part:"write", mins:5, step:1,
+   what:"Who is your character? Where are they? Show them doing something.",
+   note:"You don’t have to use these words in your story.",
+   notes:[
+     ["Say","On your own now, on side 2 of the worksheet. Step 1: who and where. One paragraph. Read the model line aloud. The words at the top of each step name its job; you don't have to use them in your story."],
+     ["Watch for","One-sentence answers. Ask: what is your character doing right now? What can they see or hear? Aim for three to five sentences."],
+     ["If a student is stuck","They can write the story from the warm-up, or a small story like the Snow White scene: one room is enough. Read the question on the slide to them and let them answer it out loud first."] ] },
+ { kind:"write", part:"write", mins:5, step:2,
+   what:"What usually happens? How does your character feel about it?",
+   notes:[
+     ["Say","Step 2: Usually, or Normally. Show the routine, and how your character feels about it. The model is from Snow White: a small story has a routine too."],
+     ["Watch for","Students jumping to the action. This step is what happens again and again, before the change."] ] },
+ { kind:"write", part:"write", mins:5, step:3,
+   what:"What is different this time? Show the moment it happens.",
+   notes:[
+     ["Say","Step 3: But this time, or Then. Slow this moment down. What does your character see? What do they feel?"],
+     ["Watch for","A change told in a few words. Ask: what happened first, then next, in that one moment? It can be small: a knock at the door."] ] },
+ { kind:"write", part:"write", mins:5, step:4,
+   what:"What happens because of that? What does your character do?",
+   notes:[
+     ["Say","Step 4: Because of that. Something happens because of the change in step 3."],
+     ["Watch for","The most common slip: an event that is not caused by step 3. Ask: why did this happen? If the answer is not step 3, they rewrite it."] ] },
+ { kind:"write", part:"write", mins:5, step:5,
+   what:"What happens because of that? Make it bigger or harder.",
+   notes:[
+     ["Say","Step 5: Because of that, again. It is caused by step 4, and things get bigger or harder."],
+     ["Watch for","The same check: caused by step 4? Students ahead of the class can add what someone says, in speech marks."] ] },
+ { kind:"write", part:"write", mins:5, step:6,
+   what:"How does it end? Show the biggest moment.",
+   notes:[
+     ["Say","Step 6: Until finally. The biggest moment, and how the problem ends. In a small story it can be one bite of an apple."],
+     ["Watch for","Endings that come from nowhere. Ask: does it end because of what happened before?"] ] },
+ { kind:"write", part:"write", mins:5, step:7,
+   what:"What is different now? Show it.",
+   notes:[
+     ["Say","Step 7: Now, or Since then. How is life different now? One short paragraph is enough."],
+     ["Students who finish","Reread from step 1. Fix spelling, and add one detail to the shortest paragraph."] ] },
+
+ { kind:"read", part:"end", col:"Underline your best sentence", mins:1,
+   big:"Underline your best sentence",
+   what:"Read your story to yourself first.",
+   notes:[
+     ["Say","Read your whole story to yourself. Underline the one sentence you like best."] ] },
+ { kind:"read", part:"end", col:"Read it to your table", mins:4,
+   big:"Read it to your table",
+   what:"One person at a time. Read only your underlined sentence.",
+   notes:[
+     ["Say","Go around your table. Each person reads their underlined sentence aloud. Everyone else listens."],
+     ["Watch for","A student who will not read aloud: a table partner can read it for them, or they pass."] ] },
+
+ { kind:"finish", part:"end", col:"Finish and hand in", mins:5,
+   big:"Finish and hand in",
+   what:"Finish your last sentence. Write your name on the sheet. Hand it in. Pack up.",
+   notes:[
+     ["Do","Collect every worksheet and leave them in a pile for the class teacher."],
+     ["Clock","This is the last slide: the 5-minute buffer. At zero the gong sounds and the clock stops."] ] }
+];
+/* ===================== end of content ===================== */
+
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* One minute in milliseconds: 60 000, or less with ?fast for testing. */
+const FAST = (() => {
+  const m = /[?&]fast(?:=(\d+(?:\.\d+)?))?(?:&|$)/.exec(location.search);
+  return m ? (m[1] ? +m[1] : 3) : 0;
+})();
+const MIN = FAST ? FAST * 1000 : 60000;
+
+const timed = SLIDES.map(s => s.mins || 0);
+const TOTAL = timed.reduce((a, b) => a + b, 0);
+/* The minute of the hour at which each slide starts. */
+const STARTS = timed.reduce((a, m, i) => (a.push(i ? a[i-1] + timed[i-1] : 0), a), []);
+const bare = p => p.replace(/…$/, "");
+/* The name of a slide in the side column. */
+const colName = s => s.col || (s.kind === "write" ? JOBS[s.step - 1][1] : bare(SPINE[s.step - 1]));
+const KINDS = /^(warm|share|reveal|example|compare|write|read|finish)$/;
+
+function problems(){
+  const out = [];
+  if(TOTAL !== LESSON) out.push(`The slide minutes add up to ${TOTAL}, not ${LESSON}.`);
+  if([SPINE, JOBS, EDWARD.classic, EDWARD.line, SNOW.line, GROWN].some(a => a.length !== 7)) out.push("SPINE, JOBS, EDWARD, SNOW and GROWN need seven entries each.");
+  let revealed = false;
+  SLIDES.forEach((s, i) => {
+    const w = "Slide " + (i+1);
+    if(!s.notes || !s.notes.length) out.push(w + ": no teacher notes");
+    if(s.kind === "start") return;
+    if(!KINDS.test(s.kind)) out.push(w + ": unknown kind " + s.kind);
+    if(!(s.mins > 0)) out.push(w + ": no minutes");
+    if(!s.part) out.push(w + ": no part");
+    if(s.step && !(s.step >= 1 && s.step <= 7)) out.push(w + ": step must be 1 to 7");
+    if(!s.col && !s.step) out.push(w + ": needs col or step");
+    if(s.kind === "write" && !(s.step && s.what)) out.push(w + ": a writing slide needs step and what");
+    if(/^(warm|share|read|finish)$/.test(s.kind) && !(s.big || s.step)) out.push(w + ": needs big or step");
+    if(s.kind === "reveal") revealed = true;
+    /* the blind rule: nothing before the reveal says what the game is */
+    if(!revealed && /story spine/i.test(JSON.stringify([s.big, s.what, s.col]))) out.push(w + ": names the story spine before the reveal");
+  });
+  const steps = SLIDES.filter(s => s.kind === "write").map(s => s.step).join("");
+  if(steps !== "1234567") out.push("The writing slides are steps " + steps + ", not 1 to 7.");
+  return out;
+}
+
+/* ---------- state: in memory only, nothing is saved ---------- */
+const at = {i:0, running:false, left:0, endAt:0, full:0};
+let ac = null, muted = false, gongs = 0;
+
+/* ---------- sound: a soft bell made from decaying sine partials ---------- */
+function unlock(){
+  if(!ac){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(C){ try { ac = new C(); } catch(e){ ac = null; } }
+  }
+  if(ac && ac.state === "suspended") ac.resume();
+}
+function gong(){
+  gongs++;
+  if(muted || !ac) return;
+  const t = ac.currentTime + 0.02, f = 330;
+  const master = ac.createGain();
+  master.gain.value = 0.12;
+  master.connect(ac.destination);
+  /* [ratio to the fundamental, loudness, seconds to fade] */
+  [[0.5,.25,3.2],[1,1,4.0],[2,.4,2.6],[2.76,.28,1.8],[5.4,.1,1.0]].forEach(([r, a, d]) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = f * r;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(a, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + d + 0.05);
+  });
+}
+
+/* ---------- the clock ---------- */
+const now = () => performance.now();
+function remaining(){ return at.running ? Math.max(0, at.endAt - now()) : at.left; }
+function mmss(ms){
+  const s = Math.ceil(ms / 1000);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function setClock(){
+  const sl = SLIDES[at.i];
+  if(sl.kind === "start") return;
+  const r = remaining();
+  /* In test timing the clock shows lesson minutes, so 3 s reads as 1:00. */
+  $("time").textContent = mmss(FAST ? r * 60000 / MIN : r);
+  $("prog").firstElementChild.style.width = (at.full ? 100 * (1 - r / at.full) : 0).toFixed(1) + "%";
+  const done = r <= 0 && !at.running;
+  $("clock").classList.toggle("paused", !at.running);
+  $("state").textContent = at.running ? "" : done ? "Time" : "Paused";
+  $("bGo").textContent = at.running ? "Pause" : "Start";
+  $("bGo").setAttribute("aria-pressed", at.running);
+}
+function run(){ at.running = true; at.endAt = now() + at.left; setClock(); }
+function pause(){ at.left = remaining(); at.running = false; setClock(); }
+
+/* Enter slide i with a full clock. The clock keeps running if it was. */
+function go(i, carry){
+  i = Math.max(0, Math.min(SLIDES.length - 1, i));
+  const wasRunning = at.running && i > 0;
+  at.i = i;
+  at.full = (SLIDES[i].mins || 0) * MIN;
+  at.left = at.full;
+  at.running = false;
+  render();
+  if(wasRunning){ run(); if(carry) at.endAt -= carry; }
+  setClock();
+}
+
+function tick(){
+  if(!at.running) return;
+  const over = now() - at.endAt;
+  if(over < 0){ setClock(); return; }
+  gong();
+  if(at.i < SLIDES.length - 1){
+    /* A small overrun (a slow tab) comes off the next slide, so the hour
+       stays an hour. A long one (a sleeping laptop) does not cascade. */
+    go(at.i + 1, over < 2000 ? over : 0);
+  } else {
+    at.running = false; at.left = 0; setClock();
+  }
+}
+
+/* ---------- controls ---------- */
+function startLesson(){ unlock(); at.running = true; go(1); }
+function toggle(){
+  unlock();
+  if(at.i === 0){ startLesson(); return; }
+  if(at.running) pause();
+  else { if(at.left <= 0) at.left = at.full; run(); }
+}
+function more(){
+  if(at.i === 0) return;
+  at.left = remaining() + MIN; at.full = Math.max(at.full, at.left);
+  if(at.running) at.endAt = now() + at.left;
+  setClock();
+}
+function skip(){ if(at.i < SLIDES.length - 1) go(at.i + 1); }
+function back(){ if(at.i > 0) go(at.i - 1); }
+function toggleMute(){
+  muted = !muted;
+  $("bMute").textContent = muted ? "Sound off" : "Sound on";
+  $("bMute").setAttribute("aria-pressed", muted);
+}
+function toggleNotes(){
+  const on = document.body.classList.toggle("notes");
+  $("bNotes").setAttribute("aria-pressed", on);
+  fit();
+}
+
+/* ---------- drawing ---------- */
+const PHASE = {warm:"Warm-up: in pairs, out loud", share:"Share", reveal:"What you just made is called a story spine",
+               example:"A small story, same seven steps", compare:"Same arc, different size",
+               write:"Write on your own", read:"Read back", finish:"Finish"};
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+/* The side column: every slide in this part of the lesson, with its minutes.
+   Done: grey with a tick. Now: big and bold. Coming: plain. */
+function runHtml(sl){
+  return SLIDES.map((s, j) => [s, j]).filter(([s]) => s.part && s.part === sl.part).map(([s, j]) => {
+    const state = j < at.i ? "done" : j === at.i ? "now" : "";
+    return `<li class="${state}"${state === "now" ? ' aria-current="step"' : ""}><span class="t">${state === "done" ? "✓" : ""}</span>` +
+      `<span>${esc(colName(s))}</span><span class="m">${s.mins} min</span></li>`;
+  }).join("");
+}
+
+/* A numbered list of seven lines with the stem in bold. */
+function stemList(lines, stems){
+  return `<ol class="mlist">${lines.map((t, j) => {
+    const p = stems[j];
+    const has = t.startsWith(p);
+    return `<li><span class="n">${j+1}</span><span>${has ? `<span class="p">${esc(p)}</span>${esc(t.slice(p.length))}` : esc(t)}</span></li>`;
+  }).join("")}</ol>`;
+}
+
+function render(){
+  const sl = SLIDES[at.i], n = SLIDES.length;
+  $("count").textContent = `${at.i+1} / ${n}`;
+  $("bBack").disabled = at.i === 0;
+  $("bSkip").disabled = at.i === n - 1;
+  $("bMore").disabled = at.i === 0;
+  $("slide").className = "is-" + sl.kind;
+
+  let h = PHASE[sl.kind] || "", sub = "", html = "", foot = "";
+  const big = sl.kind === "write" ? JOBS[sl.step - 1][0] : sl.step ? SPINE[sl.step - 1] : sl.big;
+  if(sl.kind === "start"){
+    /* No "story spine" here: the class sees this screen before the warm-up. */
+    h = "Writing Folio"; sub = "One hour";
+    const name = {warm:"Warm-up in pairs", share:"Share with your table", reveal:"Two examples", example:"Two examples",
+                  compare:"Two examples", write:"Write on your own", read:"Read back", finish:"Finish and hand in"};
+    /* The plan is added up from the slides, so it cannot drift from them. */
+    const parts = [];
+    SLIDES.forEach(s => { if(!s.mins) return; const last = parts[parts.length - 1];
+      if(last && last[0] === name[s.kind]) last[1] += s.mins; else parts.push([name[s.kind], s.mins]); });
+    html = `<div class="plan">${parts.map(p => `<span>${esc(p[0])}</span><span class="m">${p[1]} min</span>`).join("")}</div>` +
+      `<button class="go" id="bStart" type="button">Start the lesson</button>`;
+  } else if(sl.kind === "reveal"){
+    sub = EDWARD.title;
+    html = stemList(EDWARD.classic, SPINE.map(bare));
+    foot = EDWARD.credit;
+  } else if(sl.kind === "example"){
+    sub = SNOW.title + ": one knock at one door";
+    html = stemList(SNOW.line, ["", "Usually", "But this time", "Because of that", "Because of that", "Until finally", "Now"]);
+    foot = SNOW.credit;
+  } else if(sl.kind === "compare"){
+    sub = "Your story can be either.";
+    html = `<table class="cmp"><thead><tr><th></th><th>${esc(EDWARD.title)}: a whole life, a whole town</th>` +
+      `<th>${esc(SNOW.title)}: one knock at one door</th></tr></thead><tbody>` +
+      JOBS.map((j, k) => `<tr><th><span class="n">${k+1}</span>${esc(j[1])}</th><td>${esc(EDWARD.line[k])}</td><td>${esc(SNOW.line[k])}</td></tr>`).join("") +
+      `</tbody></table>`;
+    foot = `${EDWARD.credit}. ${SNOW.credit}.`;
+  } else if(sl.kind === "write"){
+    h = `Write on your own: step ${sl.step} of 7`;
+    sub = "One paragraph. Show what your character does and feels.";
+    const g = GROWN[sl.step - 1];
+    html = `<p class="big">${esc(big)}</p>` + (sl.note ? `<p class="note">${esc(sl.note)}</p>` : "") +
+      `<p class="what">${esc(sl.what)}</p>` +
+      `<p class="model"><b>Model (${esc(g[0].title)})</b><i>${esc(g[1])}</i></p>`;
+  } else {
+    if(sl.kind === "warm" && sl.step) sub = `Line ${sl.step} of 7`;
+    html = `<p class="big">${esc(big)}</p>` +
+      (sl.who ? `<p class="who"><b>Partner ${esc(sl.who)}</b> speaks</p>` : "") +
+      `<p class="what">${esc(sl.what)}</p>`;
+  }
+  $("h").textContent = h;
+  $("sub").textContent = sub;
+  const w = $("wrap");
+  w.innerHTML = html;
+  /* restart the fade */
+  w.style.animation = "none"; void w.offsetWidth; w.style.animation = "";
+  $("ft").textContent = foot;
+  $("run").innerHTML = sl.kind === "start" ? "" : runHtml(sl);
+  const b = $("bStart");
+  if(b) b.addEventListener("click", startLesson);
+
+  const clock = sl.kind === "start" ? [] :
+    [["Clock", `${plural(sl.mins, "minute")}: minutes ${STARTS[at.i]} to ${STARTS[at.i] + sl.mins} of ${LESSON}.`]];
+  $("notes").innerHTML = clock.concat(sl.notes).map(r =>
+    `<div class="nrow"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("");
+  fit();
+}
+
+/* The slide is the largest 16:9 box that fits under the control strip (and
+   above the notes, when they are open). Returns the scale against a
+   1280 x 720 slide. */
+function size(){
+  const f = $("frame"), s = $("slide");
+  const W = f.clientWidth - 16, H = f.clientHeight - 8;
+  const w = Math.max(160, Math.floor(Math.min(W, H * 16 / 9)));
+  s.style.width = w + "px";
+  s.style.height = Math.floor(w * 9 / 16) + "px";
+  s.style.setProperty("--k", (w / 1280).toFixed(4));
+  return w / 1280;
+}
+
+/* Largest type that fits the stage in one view. Sizes are for a 1280 x 720 slide. */
+const SIZES = {start:[44,20], warm:[44,20], share:[44,20], reveal:[30,14], example:[30,14], compare:[22,11],
+               write:[40,18], read:[44,20], finish:[44,20]};
+function fit(){
+  const k = size();
+  const sl = SLIDES[at.i], w = $("wrap"), stage = $("stage");
+  if(!SIZES[sl.kind]) return;
+  const fits = () => w.offsetHeight <= stage.clientHeight && w.scrollWidth <= w.clientWidth + 1;
+  let [s, min] = SIZES[sl.kind].map(v => Math.round(v * k));
+  w.style.fontSize = s + "px";
+  while(s > min && !fits()){ s -= 1; w.style.fontSize = s + "px"; }
+}
+
+$("bBack").addEventListener("click", back);
+$("bGo").addEventListener("click", toggle);
+$("bMore").addEventListener("click", more);
+$("bSkip").addEventListener("click", skip);
+$("bMute").addEventListener("click", toggleMute);
+$("bNotes").addEventListener("click", toggleNotes);
+/* A mouse click should not leave a button focused, or the next Space would
+   press it again instead of starting or pausing. Tab focus is unaffected. */
+document.querySelectorAll("#bar button").forEach(b =>
+  b.addEventListener("mousedown", e => e.preventDefault()));
+document.addEventListener("keydown", e => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const onControl = /^(BUTTON|A)$/.test(e.target.tagName);
+  if(onControl && (e.key === " " || e.key === "Enter")) return;
+  if(e.key === " "){ e.preventDefault(); toggle(); }
+  else if(e.key === "ArrowRight" || e.key === "PageDown"){ e.preventDefault(); skip(); }
+  else if(e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); back(); }
+  else if(e.key === "n" || e.key === "N"){ e.preventDefault(); toggleNotes(); }
+  else if(e.key === "m" || e.key === "M"){ e.preventDefault(); toggleMute(); }
+});
+addEventListener("resize", fit);
+
+/* #5 opens slide 5, paused, so a lesson plan can link straight in. */
+function fromHash(){
+  const h = /^#(\d+)$/.exec(location.hash);
+  if(h){ const i = +h[1] - 1; if(i >= 0 && i < SLIDES.length){ at.running = false; go(i); return true; } }
+  return false;
+}
+addEventListener("hashchange", fromHash);
+
+/* For checking in a browser: the state, the total and the gong count. */
+window.storySpine = { at, total: TOTAL, slides: SLIDES.length, gongs: () => gongs,
+  audio: () => ac ? ac.state : "none", unit: MIN };
+
+(function start(){
+  const bad = problems();
+  if(bad.length){
+    size();
+    $("wrap").innerHTML = `<p class="broken">The content block has a problem, so the deck will not run:\n${esc(bad.join("\n"))}</p>`;
+    return;
+  }
+  if(FAST){ const f = $("fast"); f.hidden = false; f.textContent = `Test timing: 1 minute = ${FAST} s`; }
+  if(!fromHash()) go(0);
+  setInterval(tick, 200);
+})();
+</script>
+</body>
+</html>

@@ -20,6 +20,8 @@ on:
       - "Limericks.html"
       - "Ballads.html"
       - "FindAndFix.html"
+      - "StorySpine.html"
+      - "StorySpine.pptx"
       - "Sonnets.html"
       - "PoetryCatchUp.html"
       - "SonnetsDeck.html"
@@ -101,6 +103,8 @@ jobs:
           cp Limericks.html dist/
           cp Ballads.html dist/
           cp FindAndFix.html dist/
+          cp StorySpine.html dist/
+          cp StorySpine.pptx dist/
           cp Sonnets.html dist/
           cp PoetryCatchUp.html dist/
           cp SonnetsDeck.html dist/
