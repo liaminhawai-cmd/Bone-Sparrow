@@ -1,7 +1,7 @@
 /* Reads the content block of StorySpine.html and prints the slides as JSON
    for build.ps1, so the PowerPoint copy cannot drift from the web deck.
      node tools/story-spine-pptx/extract.js            (prints JSON)
-   Each slide: kind, mins, h, sub, big, who, what, note, model, list (seven
+   Each slide: kind, mins, h, sub, pass (writing), big, who, what, note, model, list (seven
    [stem, rest] pairs), table (compare), foot, side (the side column), notes. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "..", "StorySpine.html"), "utf8");
@@ -16,7 +16,7 @@ const colName = s => s.col || (s.kind === "write" ? JOBS[s.step - 1][1] : bare(S
 /* The same headings as render() in StorySpine.html. */
 const PHASE = {warm:"Warm-up: in pairs, out loud", share:"Share", reveal:"What you just made is called a story spine",
                example:"A small story, same seven steps", compare:"Same arc, different size",
-               write:"Write on your own", read:"Read back", finish:"Finish"};
+               write:"Table stories", read:"Read back", finish:"Finish"};
 const total = SLIDES.reduce((t, s) => t + (s.mins || 0), 0);
 if(total !== LESSON) throw new Error(`minutes add up to ${total}, not ${LESSON}`);
 
@@ -26,7 +26,7 @@ const out = SLIDES.map((s, i) => {
   if(s.kind === "start"){
     o.h = "Writing Folio"; o.sub = "One hour";
     const name = {warm:"Warm-up in pairs", share:"Share with your table", reveal:"Two examples", example:"Two examples",
-                  compare:"Two examples", write:"Write on your own", read:"Read back", finish:"Finish and hand in"};
+                  compare:"Two examples", write:"Write together", read:"Read back", finish:"Finish and hand in"};
     o.plan = [];
     SLIDES.forEach(x => { if(!x.mins) return; const last = o.plan[o.plan.length - 1];
       if(last && last[0] === name[x.kind]) last[1] += x.mins; else o.plan.push([name[x.kind], x.mins]); });
@@ -43,8 +43,9 @@ const out = SLIDES.map((s, i) => {
       .concat(JOBS.map((j, k) => [(k + 1) + "  " + j[1], EDWARD.line[k], SNOW.line[k]]));
     o.foot = `${EDWARD.credit}. ${SNOW.credit}.`;
   } else if(s.kind === "write"){
-    o.h = `Write on your own: step ${s.step} of 7`;
-    o.sub = "One paragraph. Show what your character does and feels.";
+    o.h = `Table stories: step ${s.step} of 7`;
+    o.sub = "One paragraph. Initials in the box.";
+    o.pass = s.step > 1 ? "↻ Pass your sheet clockwise. Read the story so far." : "Start a story on your own sheet.";
     o.big = JOBS[s.step - 1][0]; o.what = s.what; o.note = s.note || "";
     o.model = ["Model (" + GROWN[s.step - 1][0].title + ")", GROWN[s.step - 1][1]];
   } else {

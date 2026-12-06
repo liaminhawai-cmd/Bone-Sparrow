@@ -122,7 +122,7 @@ foreach($st in $spec.slides){
       [void](TextBox $s $L 150 $BODYW 300 $paras $true)
     }
     "write" {
-      $paras = @( (Pg @(Rn $st.big @{ bold=$true; color=$C.head }) 54) )
+      $paras = @( (Pg @(Rn $st.pass @{ bold=$true; color=$C.head }) 24), (Pg @(Rn $st.big @{ bold=$true; color=$C.head }) 54 @{ before=6 }) )
       if($st.note){ $paras += (Pg @(Rn $st.note @{ italic=$true; color=$C.grey }) 16 @{ before=6 }) }
       $paras += (Pg @(Rn $st.what) 24 @{ before=10 })
       [void](TextBox $s $L 120 $BODYW 220 $paras $true)

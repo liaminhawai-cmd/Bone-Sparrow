@@ -61,6 +61,7 @@ body{background:var(--frame);font-family:var(--font);color:var(--ink);display:fl
 .big{font-size:2.3em;font-weight:700;color:var(--maroon);line-height:1.08;margin:0 0 .35em}
 .who{font-size:1.1em;line-height:1.25;margin:0 0 .4em}
 .who b{color:var(--maroon)}
+.pass{font-size:1.1em;line-height:1.25;margin:0 0 .4em;color:var(--maroon);font-weight:700}
 .what{font-size:1em;line-height:1.3;margin:0 0 .7em}
 .note{font-size:.7em;font-style:italic;color:var(--grey-text);margin:-.3em 0 .8em}
 .model{font-size:.7em;line-height:1.35;margin:0;color:var(--grey-text);
@@ -186,7 +187,10 @@ body.notes #notes{display:block}
      reveal   Edward in the classic stems: the name is first shown here.
      example  Snow White in the writing stems.
      compare  the two stories side by side.
-     write    step, what, optional note. Big text from JOBS.
+     write    step, what, optional note. Big text from JOBS. The table
+              writes together: from step 2, each slide opens with "Pass your
+              sheet clockwise", so a table of four ends with four stories,
+              each written by everyone at the table.
    "notes" is the teacher strip (N): each row is [label, text]. A "Clock"
    row (which minutes of the hour this slide covers) is added by the code.
    The minutes must add up to LESSON, or the deck shows the problem instead
@@ -254,11 +258,12 @@ const SLIDES = [
  { kind:"start",
    notes:[
      ["Before you start","Hand out the worksheet, one per student, side 1 up. Students need a pen. No laptops. Tell them not to turn the sheet over until you say."],
+     ["How the writing works","Each student starts a story on their own sheet. At every gong they pass the sheet clockwise to the next person at their table, who reads the story so far and writes the next step. Each writer puts their initials in the box beside their step. A table of four ends with four stories."],
      ["Do not say","Do not name today's tool or show any example before slide 12. The warm-up is a game; the name comes after it."],
-     ["Say","Today you play a story game with a partner, then you write your own story, one step at a time. The screen times each step. When you hear the gong, move on."],
+     ["Say","Today you play a story game with a partner. Then your table writes stories together, one step at a time, passing the sheets around. The screen times each step. When you hear the gong, move on."],
      ["Keys","Space: start or pause. Right arrow: skip to the next slide. Left arrow: back. N: these notes. M: sound off or on. StorySpine.html#5 opens slide 5."],
      ["Clock","Each slide moves on by itself when its time runs out, with a soft gong. Press +1 min if the class needs longer, or Pause to stop the clock."],
-     ["If the projector fails","Read the stems from side 1 of the worksheet, then the steps on sides 2 to 4. Use a phone timer: 1 minute a line in the warm-up, 5 minutes a step in the writing."],
+     ["If the projector fails","Read the stems from side 1 of the worksheet, then the steps on sides 2 to 4. Use a phone timer: 1 minute a line in the warm-up, 5 minutes a step in the writing. Students pass their sheet clockwise after every writing step."],
      ["Test timing","StorySpine.html?fast runs every minute in 3 seconds, so you can watch the deck move on. ?fast=10 makes a minute 10 seconds. The control strip says Test timing while it is on."] ] },
 
  { kind:"warm", part:"warm", col:"Pair up", mins:1,
@@ -331,61 +336,62 @@ const SLIDES = [
    notes:[
      ["Say","Same arc, different size: your story can be either."],
      ["Point to","Read across row 3. Peg knocks on Edward's door; the queen knocks on Snow White's. Both are the moment that changes things. Then row 4: both are caused by row 3."],
-     ["Before the writing","Each student now writes on their own: their pair's story, a new big one, or a small one that happens in one room or one conversation. All are fine."] ] },
+     ["Before the writing","Each student starts a story on their own sheet: their pair's story, a new big one, or a small one that happens in one room or one conversation. All are fine. At each gong the sheet goes clockwise, and the next person carries the story on."] ] },
 
  { kind:"write", part:"write", mins:5, step:1,
    what:"Who is your character? Where are they? Show them doing something.",
    note:"You don’t have to use these words in your story.",
    notes:[
-     ["Say","On your own now, on side 2 of the worksheet. Step 1: who and where. One paragraph. Read the model line aloud. The words at the top of each step name its job; you don't have to use them in your story."],
+     ["Say","Side 2 of the worksheet. Step 1: start a story on your own sheet: who and where. One paragraph. Put your initials in the box. At the gong you pass your sheet clockwise, and the next person carries your story on. The words at the top of each step name its job; you don't have to use them."],
      ["Watch for","One-sentence answers. Ask: what is your character doing right now? What can they see or hear? Aim for three to five sentences."],
      ["If a student is stuck","They can write the story from the warm-up, or a small story like the Snow White scene: one room is enough. Read the question on the slide to them and let them answer it out loud first."] ] },
  { kind:"write", part:"write", mins:5, step:2,
-   what:"What usually happens? How does your character feel about it?",
+   what:"What usually happens? How does the character feel about it?",
    notes:[
-     ["Say","Step 2: Usually, or Normally. Show the routine, and how your character feels about it. The model is from Snow White: a small story has a routine too."],
+     ["Say","Pass your sheet clockwise. Read the story you are given. Step 2: Usually, or Normally. Show the routine, and how the character feels about it. Initials in the box."],
+     ["Watch for","Sheets not moving. Everyone passes at the same time, to the person on their left (clockwise). A table of three passes the same way; the stories just go round more often."],
      ["Watch for","Students jumping to the action. This step is what happens again and again, before the change."] ] },
  { kind:"write", part:"write", mins:5, step:3,
    what:"What is different this time? Show the moment it happens.",
    notes:[
-     ["Say","Step 3: But this time, or Then. Slow this moment down. What does your character see? What do they feel?"],
+     ["Say","Pass clockwise, read the story so far. Step 3: But this time, or Then. Slow this moment down. What does your character see? What do they feel?"],
      ["Watch for","A change told in a few words. Ask: what happened first, then next, in that one moment? It can be small: a knock at the door."] ] },
  { kind:"write", part:"write", mins:5, step:4,
-   what:"What happens because of that? What does your character do?",
+   what:"What happens because of that? What does the character do?",
    notes:[
-     ["Say","Step 4: Because of that. Something happens because of the change in step 3."],
+     ["Say","Pass clockwise, read the story so far. Step 4: Because of that. Something happens because of the change in step 3."],
      ["Watch for","The most common slip: an event that is not caused by step 3. Ask: why did this happen? If the answer is not step 3, they rewrite it."] ] },
  { kind:"write", part:"write", mins:5, step:5,
    what:"What happens because of that? Make it bigger or harder.",
    notes:[
-     ["Say","Step 5: Because of that, again. It is caused by step 4, and things get bigger or harder."],
+     ["Say","Pass clockwise, read the story so far. Step 5: Because of that, again. It is caused by step 4, and things get bigger or harder."],
      ["Watch for","The same check: caused by step 4? Students ahead of the class can add what someone says, in speech marks."] ] },
  { kind:"write", part:"write", mins:5, step:6,
    what:"How does it end? Show the biggest moment.",
    notes:[
-     ["Say","Step 6: Until finally. The biggest moment, and how the problem ends. In a small story it can be one bite of an apple."],
+     ["Say","Pass clockwise, read the story so far. Step 6: Until finally. The biggest moment, and how the problem ends. In a small story it can be one bite of an apple."],
      ["Watch for","Endings that come from nowhere. Ask: does it end because of what happened before?"] ] },
  { kind:"write", part:"write", mins:5, step:7,
    what:"What is different now? Show it.",
    notes:[
-     ["Say","Step 7: Now, or Since then. How is life different now? One short paragraph is enough."],
-     ["Students who finish","Reread from step 1. Fix spelling, and add one detail to the shortest paragraph."] ] },
+     ["Say","Pass clockwise, read the story so far. Step 7: Now, or Since then. How is life different now? One short paragraph is enough."],
+     ["Students who finish","Reread the whole story from step 1. Fix spelling, and add one detail to the shortest paragraph."] ] },
 
  { kind:"read", part:"end", col:"Underline your best sentence", mins:1,
    big:"Underline your best sentence",
-   what:"Read your story to yourself first.",
+   what:"Read the story you are holding, from step 1.",
    notes:[
-     ["Say","Read your whole story to yourself. Underline the one sentence you like best."] ] },
+     ["Say","Keep the sheet you have now. Read the whole story to yourself. Underline the one sentence you like best, whoever wrote it."] ] },
  { kind:"read", part:"end", col:"Read it to your table", mins:4,
    big:"Read it to your table",
-   what:"One person at a time. Read only your underlined sentence.",
+   what:"One person at a time. Read the underlined sentence from the story you are holding.",
    notes:[
      ["Say","Go around your table. Each person reads their underlined sentence aloud. Everyone else listens."],
      ["Watch for","A student who will not read aloud: a table partner can read it for them, or they pass."] ] },
 
  { kind:"finish", part:"end", col:"Finish and hand in", mins:5,
    big:"Finish and hand in",
-   what:"Finish your last sentence. Write your name on the sheet. Hand it in. Pack up.",
+   what:"Check every step has initials. Hand the sheets in. Pack up.",
    notes:[
      ["Do","Collect every worksheet and leave them in a pile for the class teacher."],
      ["Clock","This is the last slide: the 5-minute buffer. At zero the gong sounds and the clock stops."] ] }
@@ -548,7 +554,7 @@ function toggleNotes(){
 /* ---------- drawing ---------- */
 const PHASE = {warm:"Warm-up: in pairs, out loud", share:"Share", reveal:"What you just made is called a story spine",
                example:"A small story, same seven steps", compare:"Same arc, different size",
-               write:"Write on your own", read:"Read back", finish:"Finish"};
+               write:"Write together", read:"Read back", finish:"Finish"};
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
 /* The side column: every slide in this part of the lesson, with its minutes.
@@ -584,7 +590,7 @@ function render(){
     /* No "story spine" here: the class sees this screen before the warm-up. */
     h = "Writing Folio"; sub = "One hour";
     const name = {warm:"Warm-up in pairs", share:"Share with your table", reveal:"Two examples", example:"Two examples",
-                  compare:"Two examples", write:"Write on your own", read:"Read back", finish:"Finish and hand in"};
+                  compare:"Two examples", write:"Write together", read:"Read back", finish:"Finish and hand in"};
     /* The plan is added up from the slides, so it cannot drift from them. */
     const parts = [];
     SLIDES.forEach(s => { if(!s.mins) return; const last = parts[parts.length - 1];
@@ -607,10 +613,11 @@ function render(){
       `</tbody></table>`;
     foot = `${EDWARD.credit}. ${SNOW.credit}.`;
   } else if(sl.kind === "write"){
-    h = `Write on your own: step ${sl.step} of 7`;
-    sub = "One paragraph. Show what your character does and feels.";
+    h = `Table stories: step ${sl.step} of 7`;
+    sub = "One paragraph. Initials in the box.";
     const g = GROWN[sl.step - 1];
-    html = `<p class="big">${esc(big)}</p>` + (sl.note ? `<p class="note">${esc(sl.note)}</p>` : "") +
+    html = (sl.step > 1 ? `<p class="pass"><span aria-hidden="true">↻ </span>Pass your sheet clockwise. Read the story so far.</p>` : `<p class="pass">Start a story on your own sheet.</p>`) +
+      `<p class="big">${esc(big)}</p>` + (sl.note ? `<p class="note">${esc(sl.note)}</p>` : "") +
       `<p class="what">${esc(sl.what)}</p>` +
       `<p class="model"><b>Model (${esc(g[0].title)})</b><i>${esc(g[1])}</i></p>`;
   } else {
