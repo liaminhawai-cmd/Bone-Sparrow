@@ -10,7 +10,7 @@
    one line to the right list in STRANDS below. */
 :root{
   --bg:#f1efe8; --paper:#fbfaf6; --ink:#1f1f1f; --muted:#655f55;
-  --line:#d4cfc2; --edward:#5b3f78; --bone:#a83232; --folio:#2c5f7c;
+  --line:#d4cfc2; --edward:#5b3f78; --bone:#a83232; --folio:#2c5f7c; --heroes:#650A74;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -78,7 +78,9 @@ const STRANDS = [
     ["Sonnets.html","Sonnets","Kew at dawn from Westminster Bridge, then your own from Sonnet 18."],
     ["FindAndFix.html","Find and fix","One rule broken in each text type. Find it, then fix it."],
     ["ConcessionSentences.html","Complex sentences for concession","Extension.","ext"],
-    ["WritingFolioVocabHub.html","Writing Folio vocab, all sets","","ext"] ]}
+    ["WritingFolioVocabHub.html","Writing Folio vocab, all sets","","ext"] ]},
+  { name:"Heroes", c:"--heroes", door:null, items:[
+    ["HeroesBumpItUp.html","Bump it up","Pick the text, answer the three questions, then compare with Levels 6 to 8."] ]}
 ];
 function esc(t){ const d=document.createElement("div"); d.textContent=t==null?"":t; return d.innerHTML; }
 document.getElementById("strands").innerHTML = STRANDS.map(s=>{
