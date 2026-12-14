@@ -51,6 +51,11 @@ td,th{border:1px solid var(--line);padding:.35em .5em;vertical-align:top;text-al
 .text h3{font-size:.95em;margin:.8em 0 .3em}
 .text .big{font-weight:800;font-size:1.2em;white-space:pre-line;margin:.3em 0 .8em}
 .links li{margin:0 0 .5em}
+.plain{background:#fff8e1;border:1px solid #f1dfa6;border-radius:.4em;padding:.6em .8em;margin-bottom:.4em}
+.plain p{white-space:normal}
+.text p.who{font-weight:800;color:var(--purple);margin:.6em 0 .1em}
+details{margin-top:1em;border-top:1px solid var(--line);padding-top:.5em}
+summary{cursor:pointer;font-weight:800;color:var(--purple);min-height:40px;display:flex;align-items:center}
 a{color:#0b57d0}
 .focus{font-weight:800;color:var(--purple);font-size:1.05em;margin-bottom:.5em}
 .qs th{width:32%;font-weight:800}
@@ -154,6 +159,8 @@ const TEXTS = [
   ],
   "src": "The words on the statue of James Cook in Hyde Park, Sydney (1879).",
   "big": "CAPTAIN COOK\nDISCOVERED THIS TERRITORY\n1770",
+  "plain": "",
+  "passage": [],
   "parts": [],
   "links": [],
   "wx": {
@@ -196,6 +203,41 @@ const TEXTS = [
   ],
   "src": "From *Beowulf*, translated into prose by Ernest Kirtlan (1913). [Project Gutenberg](https://www.gutenberg.org/ebooks/50742). The poem lines are translated by Francis Gummere (1910).",
   "big": "",
+  "plain": "Beowulf has sailed to Denmark to fight a monster called Grendel. Grendel has been killing the Danish king's men at night.\n\nAt a feast in the king's hall, a Danish warrior called Unferth speaks up. He is jealous. He does not want anyone to be more famous than he is.\n\nUnferth tells a story about Beowulf. When Beowulf was young, he had a swimming race in the open sea with a friend called Breca. Unferth says it was a silly, proud thing to do. He says Breca won, because Breca was stronger. So, he says, Beowulf will lose against Grendel too.\n\nBeowulf answers. He says Unferth is drunk. Then he tells his side of the story. He and Breca were only boys. They swam for five nights, holding swords to fight off whales. A storm pushed them apart. A sea monster dragged Beowulf to the bottom of the sea, but his armour saved him. He killed nine sea monsters with his sword.\n\nThen Beowulf attacks Unferth. He says Unferth killed his own brother. He says that if Unferth were as brave as he claims, Grendel would not still be killing Danes. Beowulf will fight Grendel himself.\n\nThe old king is pleased. Now he has hope.",
+  "passage": [
+   [
+    "The narrator",
+    "Spake then Unferth, the son of Eglaf, who sat at the feet of the\nLord of the Danes and opened a quarrel. (For the journey of Beowulf,\nof the brave sea-farer, was vexation to him, for he could not brook\nthat ever any other man than he himself should obtain greater fame\nin all the earth.)"
+   ],
+   [
+    "Unferth",
+    "'What!' said he, 'art thou that Beowulf who didst contend with Breca,\nand strovest for the mastery in swimming o'er wide seas, when ye two\nfor pride were searching the waves and for foolish boasting risked\nyour lives in the deep waters?"
+   ],
+   [
+    "Unferth",
+    "But he o'erpowered thee in swimming,\nfor greater strength had he."
+   ],
+   [
+    "Beowulf",
+    "Then Beowulf spake, the son of Ecgtheow: 'What! my friend Unferth,\ndrunken with beer, many things thou art saying about that Breca\nand talkest of his journey. But soothly I tell thee that I had the\ngreater strength in that swimming, and endurance in the waves."
+   ],
+   [
+    "Beowulf",
+    "The\ndecorated battle-robe lay on my breast all adorned with gold, and\nthe doomèd and dire foe drew to the bottom, and fast he had me grim\nin his grip."
+   ],
+   [
+    "Beowulf",
+    "Nevertheless\nit happened that I slew with my sword nine of the sea-monsters."
+   ],
+   [
+    "Beowulf",
+    "Breca never yet, nor either of you two,\ndid such a deed with shining sword in any battle-gaming (not that I\nwill boast of this too much), yet wast thou the slayer of thy brother,\nthy chief kinsman."
+   ],
+   [
+    "The start of Beowulf's reply, as a poem (Gummere)",
+    "Beowulf spake, bairn of Ecgtheow: —\n\"What a deal hast uttered, dear my Unferth,\ndrunken with beer, of Breca now,\ntold of his triumph! Truth I claim it,\nthat I had more of might in the sea\nthan any man else, more ocean-endurance.\nWe twain had talked, in time of youth,\nand made our boast, — we were merely boys,\nstriplings still, — to stake our lives\nfar at sea:  and so we performed it.\n"
+   ]
+  ],
   "parts": [
    {
     "head": "Unferth's insult and Beowulf's reply",
@@ -257,6 +299,8 @@ const TEXTS = [
   ],
   "src": "From Homer, *The Iliad*, Book XXII. Translated by Samuel Butler (1898). [Project Gutenberg](https://www.gutenberg.org/ebooks/2199)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "",
@@ -313,6 +357,8 @@ const TEXTS = [
   ],
   "src": "From Homer, *The Odyssey*, Book XXII. Translated by Samuel Butler (1900), who calls Odysseus by his Latin name, Ulysses. [Project Gutenberg](https://www.gutenberg.org/ebooks/1727)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "",
@@ -371,6 +417,8 @@ const TEXTS = [
   ],
   "src": "From Lady Augusta Gregory, *Cuchulain of Muirthemne* (1902), chapter XVIII. [Read online](https://neonvagabond.xyz/mirrors/sacred-texts/neu/celt/cuch/lgc21.htm)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "",
@@ -420,6 +468,25 @@ const TEXTS = [
   ],
   "src": "From *The Epic of Gilgamesh*, Tablet V. Translated by R. Campbell Thompson (1928), who spells the name Gilgamish. [Read online](https://americanliterature.com/author/anonymous/book/the-epic-of-gilgamesh/tablet-v-of-the-fight-with-humbaba)",
   "big": "",
+  "plain": "Gilgamesh is the king of a city called Uruk. He and his friend Enkidu travel to a great cedar forest. A giant called Humbaba guards the forest for the gods.\n\nAt the edge of the forest, they stop and stare at the tall cedar trees.\n\nOn the journey, Gilgamesh has dreams. In one, a mountain falls on them. Enkidu says this is good news: the mountain is Humbaba, and they will beat him. One night Gilgamesh wakes up scared and shaking. Then he dreams that the sky roars, lightning flashes and fires burn.\n\nMuch of the clay tablet is broken here, so part of the story is lost. Another ancient copy tells us about the fight.\n\nGilgamesh prays to the Sun-god. The Sun-god sends eight winds against Humbaba. The winds hold the giant, so he cannot move forwards or backwards. Humbaba gives up.\n\nHumbaba begs for his life. He says Gilgamesh can be his master, and he will be Gilgamesh's servant. He takes back the proud things he said.\n\nEnkidu tells Gilgamesh not to accept. Humbaba must not stay alive.\n\nAt the end of the tablet, one broken line tells us what happened. They cut off Humbaba's head.",
+  "passage": [
+   [
+    "The Sun-god helps",
+    "Unto th' entreaty of Gilgamish hearken'd the Sun-god in heaven,\nWherefore against Humbaba he raised mighty winds: (yea), a great wind,\nWind from the North, (aye), ⌜a wind from the South⌝, yea ⌜a tempest⌝ (and) storm wind,\nChill wind, (and) whirlwind, a wind of (all) evil: 'twas eight winds he raiséd,\nSeizing ⌜Humbaba⌝ before and behind, so that nor to go forwards,\nNor to go back was he able: and then Humbaba surrender'd."
+   ],
+   [
+    "Humbaba begs",
+    "Wherefore to Gilgamish spake (thus) Humbaba: \"O Gilgamish, (pr'y thee),\nStay, (now, thy hand): be ⌜thou⌝ now my ⌜master⌝, and I'll be thy henchman:\n⌜O disregard⌝ (all) ⌜the words⌝ which I spake ⌜(so) boastful⌝ against thee,"
+   ],
+   [
+    "Enkidu answers",
+    "Thereat to ⌜Gilgamish⌝ Enkidu ⌜spake⌝: \"⌜Of the rede which⌝ Humbaba\n⌜Maketh to thee⌝ thou darest in nowise offer acceptance.\n(Aye, for) Humbaba ⌜must⌝ not ⌜remain alive⌝ . . . .\""
+   ],
+   [
+    "The last line of the tablet",
+    ". . . . ⌜they cut off⌝ the head of Humbaba."
+   ]
+  ],
   "parts": [
    {
     "head": "",
@@ -487,6 +554,8 @@ const TEXTS = [
   ],
   "src": "From the Bible, King James Version (1611): Exodus 2:11-15. [Project Gutenberg](https://www.gutenberg.org/ebooks/10)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "",
@@ -539,6 +608,29 @@ const TEXTS = [
   ],
   "src": "From the *Bhagavad Gita*, translated by Edwin Arnold as *The Song Celestial* (1885). [Project Gutenberg](https://www.gutenberg.org/ebooks/2388)",
   "big": "",
+  "plain": "Two armies face each other, ready for battle. Both come from the same royal family. Arjuna is the best archer on one side. His chariot driver is Krishna. In the poem, Krishna is a god in human form.\n\nArjuna asks Krishna to drive out between the two armies. Arjuna looks across. He sees grandfathers, fathers, sons, brothers, in-laws, his old teacher and his friends, all ready to die.\n\nHis body fails him. His mouth goes dry. He shakes. His bow slips from his hand. He can hardly stand.\n\nArjuna says no win could be worth killing his own family, not even a whole kingdom. If his family attack him, he would rather die without fighting back. He sits down in the chariot and drops his bow and arrows.\n\nKrishna speaks sternly. He says this weakness is shameful for a warrior. He tells Arjuna to stand up and be himself.\n\nArjuna still does not want to fight. He says it is better to beg for bread than to win and live with the guilt. He says he will not fight.\n\nKrishna answers again, this time with a gentle smile. He says wise people do not grieve for the living or the dead. The body grows old and dies, but the soul never dies. Only the body can be killed. So, Krishna says, Arjuna should fight.",
+  "passage": [
+   [
+    "Arjuna",
+    "Krishna! as I behold, come here to shed\nTheir common blood, yon concourse of our kin,\nMy members fail, my tongue dries in my mouth,\nA shudder thrills my body, and my hair\nBristles with horror; from my weak hand slips\nGandiv, the goodly bow; a fever burns\nMy skin to parching; hardly may I stand;"
+   ],
+   [
+    "Arjuna",
+    "Lo, I hate\nTriumph and domination, wealth and ease,\nThus sadly won! Aho! what victory\nCan bring delight, Govinda! what rich spoils\nCould profit; what rule recompense; what span\nOf life itself seem sweet, bought with such blood?"
+   ],
+   [
+    "Krishna",
+    "How hath this weakness taken thee? Whence springs\nThe inglorious trouble, shameful to the brave,\nBarring the path of virtue? Nay, Arjun!\nForbid thyself to feebleness! it mars\nThy warrior-name! cast off the coward-fit!\nWake! Be thyself! Arise, Scourge of thy Foes!"
+   ],
+   [
+    "Sanjaya, the narrator",
+    "So spake Arjuna to the Lord of  Hearts,\nAnd sighing,\"I will not fight!\" held silence then."
+   ],
+   [
+    "Krishna",
+    "But for these fleeting frames which it informs\nWith spirit deathless, endless, infinite,\nThey perish. Let them perish, Prince! and fight!"
+   ]
+  ],
   "parts": [
    {
     "head": "",
@@ -598,6 +690,29 @@ const TEXTS = [
   ],
   "src": "From Edwin Arnold, *The Light of Asia* (1879), Book IV. Arnold calls him Siddartha. [Project Gutenberg](https://www.gutenberg.org/ebooks/8920)",
   "big": "",
+  "plain": "Prince Siddartha has lived his whole life inside his father's palace. On rides outside, he has seen an old man, a sick man and a dead body. Now he knows that everyone grows old, gets sick and dies.\n\nTonight his wife, Yasodhara, wakes up crying. She is expecting their baby. She dreamed that he would leave her.\n\nSiddartha comforts her. He tells her he loves her and always will. He says he loves her most because he loves all living things. She falls asleep, still crying.\n\nSiddartha looks at the stars. They seem to tell him that tonight he must choose. He can become a great king of kings. Or he can leave, with no crown and no home, to help the world.\n\nHe chooses to leave. He will not be a king who wins wars. He will live poor, sleep on the ground and eat what people give him. He wants to find a way to end suffering for everyone.\n\nHe says leaving his wife is the hardest thing of all. But he believes that by saving the world, he will save her and their child too.\n\nHe touches her feet with his forehead. Three times he starts to go, and three times he comes back. Then he turns to leave.",
+  "passage": [
+   [
+    "The stars",
+    "Stood ranged to say: \"This is the night!—choose thou\nThe way of greatness or the way of good\nTo reign a King of kings, or wander lone,\nCrownless and homeless, that the world be helped.\""
+   ],
+   [
+    "Siddartha",
+    "for I will not have that crown\nWhich may be mine: I lay aside those realms\nWhich wait the gleaming of my naked sword\nMy chariot shall not roll with bloody wheels\nFrom victory to victory, till earth\nWears the red record of my name.  I choose\nTo tread its paths with patient, stainless feet,"
+   ],
+   [
+    "Siddartha",
+    "and all my soul is full\nOf pity for the sickness of this world;\nWhich I will heal, if healing may be found\nBy uttermost renouncing and strong strife."
+   ],
+   [
+    "Siddartha",
+    "For thee and thine I lay aside my youth,\nMy throne, my joys, my golden days, my nights,\nMy happy palace—and thine arms, sweet Queen!\nHarder to put aside than all the rest!\nYet thee, too, I shall save, saving this earth;\nAnd that which stirs within thy tender womb,\nMy child, the hidden blossom of our loves,"
+   ],
+   [
+    "The narrator",
+    "So with his brow he touched her feet, and bent\nThe farewell of fond eyes, unutterable,\nUpon her sleeping face, still wet with tears;"
+   ]
+  ],
   "parts": [
    {
     "head": "",
@@ -653,6 +768,8 @@ const TEXTS = [
   ],
   "src": "From the Bible, King James Version (1611): Luke 10:25-37 and Matthew 5:38-48. [Project Gutenberg](https://www.gutenberg.org/ebooks/10)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "The Good Samaritan",
@@ -721,6 +838,8 @@ const TEXTS = [
   ],
   "src": "",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [],
   "links": [
    [
@@ -780,6 +899,8 @@ const TEXTS = [
   ],
   "src": "James Cook's journal. Cook's own spelling is kept. Transcribed by Paul Turnbull from National Library of Australia MS 1. [South Seas](https://paulturnbull.org/project/southseas/journals/cook/17700429.html)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "",
@@ -836,6 +957,8 @@ const TEXTS = [
   ],
   "src": "",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [],
   "links": [
    [
@@ -883,6 +1006,8 @@ const TEXTS = [
   ],
   "src": "",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [],
   "links": [
    [
@@ -934,6 +1059,8 @@ const TEXTS = [
   ],
   "src": "Ned Kelly, the Jerilderie Letter (1879). Kelly's spelling and punctuation are kept. Transcript from [State Library Victoria](https://www.slv.vic.gov.au/search-discover/explore-collections-theme/australian-history/ned-kelly/jerilderie-letter-transcript)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "",
@@ -986,6 +1113,8 @@ const TEXTS = [
   ],
   "src": "Banjo Paterson, first printed in *The Bulletin*, 26 April 1890. [Project Gutenberg](https://www.gutenberg.org/ebooks/213)",
   "big": "",
+  "plain": "",
+  "passage": [],
   "parts": [
    {
     "head": "",
@@ -1046,12 +1175,19 @@ function show() {
   $("pick").value = cur.slug; document.title = "Bump it up: " + cur.title;
   $("p-ctx").innerHTML = `<h2>${esc(cur.num + " " + cur.title)}</h2><table class="card">` +
     cur.card.map(([l, x]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(x)}</td></tr>`).join("") + "</table>";
-  let h = cur.src ? `<p class="src">${md(cur.src)}</p>` : "";
-  if (cur.big) h += `<p class="big">${esc(cur.big)}</p>`;
+  let h = "", whole = cur.src ? `<p class="src">${md(cur.src)}</p>` : "";
+  if (cur.big) whole += `<p class="big">${esc(cur.big)}</p>`;
   for (const part of cur.parts) {
-    if (part.head) h += `<h3>${esc(part.head)}</h3>`;
-    h += part.paras.map(p => `<p${/^\s*\[/.test(p) ? ' class="note"' : ""}>${esc(p)}</p>`).join("");
+    if (part.head) whole += `<h3>${esc(part.head)}</h3>`;
+    whole += part.paras.map(p => `<p${/^\s*\[/.test(p) ? ' class="note"' : ""}>${esc(p)}</p>`).join("");
   }
+  if (cur.plain) {
+    h += `<h3>Retold in plain English</h3><p class="src">Not the original. Read this first, so you know what happens.</p><div class="plain">` +
+      cur.plain.split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join("") + "</div>";
+    h += `<h3>The passage</h3><p class="src">Lines from the original, in order, word for word. Quote from these.</p>` +
+      cur.passage.map(([who, p]) => `<p class="who">${esc(who)}</p><p>${esc(p)}</p>`).join("");
+    h += `<details><summary>The whole text</summary>${whole}</details>`;
+  } else h += whole;
   if (cur.links.length) h += `<h3>The texts</h3><ul class="links">` + cur.links.map(([x, u]) => `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(x)}</a>` : esc(x)}</li>`).join("") + "</ul>";
   $("p-txt").innerHTML = h;
   right();
