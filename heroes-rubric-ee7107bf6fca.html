@@ -43,6 +43,19 @@ mark.b{background:var(--b-soft);text-decoration:underline solid var(--b)}
 mark.g{background:var(--g-soft);text-decoration:underline dashed var(--g)}
 mark.r{background:var(--r-soft);text-decoration:underline dotted var(--r)}
 .legend mark{font-weight:600}
+/* What Option A leaves out: status is a glyph plus words plus border,
+   not a colour, because the three colours already mean categories. */
+#tableC .st{display:block;font-weight:700;font-size:11px;margin-bottom:2px}
+#tableC td.gone{border:2.5px solid var(--ink);background:#fff}
+#tableC td.part{border:2px dashed var(--muted)}
+#tableC td.kept{background:#f1f3f7}
+#tableC td.kept .st,#tableC td.part .st{color:var(--muted)}
+#tableC td.exp{background:#fff8d6}
+#tableC .faded{color:var(--muted);font-size:11px}
+#tableC .faded mark{color:var(--muted)}
+#tableC .lostw{display:block;margin-top:3px;font-weight:600}
+#lostY7{margin:6px 0 10px;padding-left:20px}
+#lostY7 li:first-child{list-style:none;margin-left:-20px;font-weight:700}
 .flags{max-width:1100px;margin:0 24px 24px;font-size:13px}
 .flags li{margin:4px 0}
 @media screen and (max-width:860px){
@@ -57,8 +70,16 @@ mark.r{background:var(--r-soft);text-decoration:underline dotted var(--r)}
   th,td{font-size:10.5pt}
   /* Option B is the taller table: measured at 3 A3 pages with 10.5pt, so it
      prints smaller to stay on one page. */
-  #optB th,#optB td{font-size:9pt;padding:3px 5px}
-  #optB .note{font-size:9pt}
+  #optB th,#optB td,#optC th,#optC td{font-size:9pt;padding:3px 5px}
+  #optB .note,#optC .note{font-size:9pt}
+  #tableC td.gone,#tableC td.kept{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* Measured: the leaves-out table ran one row onto a fourth page.
+     Kept and partly kept wording is already on the Option B page. */
+  #tableC .faded{font-size:7.5pt}
+  #tableC td.kept .faded{display:none}
+  #tableC .st{font-size:8pt}
+  /* The Year 7 list repeats the shaded Year 7 column, so it is screen only. */
+  #lostY7{display:none}
   tr{break-inside:avoid}
   .band th,mark,.exp,.cat-b,.cat-g,.cat-r{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -218,6 +239,26 @@ const FULL = [
   "I can explain how a text explores {r|issues} that relate to our own lives",
   "I can analyse how specific texts express certain {r|values and beliefs}" ]}
 ];
+
+/* What Option A leaves out.
+   Statements Option A does not draw on at all are worked out from
+   SYNTH_FROM above, not typed here. PART lists the words of a statement
+   Option A does draw on but does not carry over. PART is a judgement, so
+   check it. Key: "Row name|column", where 5 = Grade 5 and 10 = Year 10. */
+const PART = {
+ "Using evidence|5": "settings; explaining my responses to them",
+ "Evaluating texts|5": "the effect of texts on the reader",
+ "Comprehension of texts|5": "from different texts",
+ "Voice and register|6": "the four verb types: existing, doing, thinking, feeling",
+ "Organisation of texts|6": "and effect",
+ "Using evidence|7": "explaining my response to the text",
+ "Organisation of texts|7": "complex text structures",
+ "Using evidence|8": "selecting evidence; situations",
+ "Organisation of texts|8": "written, spoken and other texts",
+ "Interpreting texts|10": "comparing the evidence used within texts",
+ "Reading visual language|10": "images: Option A says how a text is put together",
+ "Comprehension of texts|10": "comparing information between texts"
+};
 </script>
 
 <header>
@@ -237,6 +278,14 @@ const FULL = [
   <p class="note">Every relevant row of the school's Learning Continuum (English), <b>exact wording</b>, grouped under the three categories. Key words are highlighted in the colour of the category they belong to, wherever they appear, so a green row can still carry a red word. The two early rungs below the continuum use the same plain lines as Option A, one per band.</p>
   <div class="legend" id="legendB"></div>
   <table id="tableB"></table>
+</section>
+
+<section class="sheet" id="optC">
+  <h2>What Option A leaves out</h2>
+  <p class="note" id="lostSum"></p>
+  <p class="note">Each continuum statement from Option B, Grade 5 to Year 10, checked against the rows Option A names under each line. <b>✗ Not in Option A</b>: no Option A line draws on it. <b>◐ Partly</b>: a line draws on it, but the words listed are not carried over (a judgement, so check them). <b>✓ In Option A</b>: carried over. The two early rungs are the same in both options, so they are not shown.</p>
+  <ul class="note" id="lostY7"></ul>
+  <table id="tableC"></table>
 </section>
 
 <ul class="flags">
@@ -295,6 +344,47 @@ Object.keys(CATS).forEach(function(k){
   });
 });
 document.getElementById("tableB").innerHTML = b+"</tbody>";
+
+/* What Option A leaves out */
+var plain = function(s){ return s.replace(/\{[bgr]\|([^}]*)\}/g,"$1"); };
+var usedBy = {};
+Object.keys(SYNTH_FROM).forEach(function(k){
+  SYNTH_FROM[k].forEach(function(s,i){
+    s.split(", ").forEach(function(ref){
+      var m = ref.match(/^(.*) (\d+)$/);
+      if(m){ var key = m[1]+"|"+m[2]; (usedBy[key] = usedBy[key] || []).push({b:"blue line",g:"green line",r:"red line"}[k]); }
+    });
+  });
+});
+var total = 0, gone = 0, part = 0, y7 = [];
+var c = '<thead><tr><th class="rowhead">Continuum row</th>'+LEVELS.slice(2).map(function(l){
+  return '<th'+(l===EXPECTED?' class="exp"':'')+'>'+l+(l===EXPECTED?'<br><small>expected</small>':'')+'</th>';
+}).join("")+'</tr></thead><tbody>';
+Object.keys(CATS).forEach(function(k){
+  c += '<tr class="band '+k+'"><th colspan="7">'+CATS[k]+'</th></tr>';
+  FULL.filter(function(r){ return r.cat===k; }).forEach(function(r){
+    c += '<tr><th class="rowhead cat-'+k+'">'+r.row+'<span class="from">'+r.strand+'</span></th>';
+    r.cells.forEach(function(cell,i){
+      var key = r.row+"|"+(i+5), exp = LEVELS[i+2]===EXPECTED ? ' exp' : '';
+      if(cell===null){ c += '<td class="'+exp+'"><span class="empty">no continuum wording at this level</span></td>'; return; }
+      total++;
+      if(!usedBy[key]){
+        gone++;
+        if(LEVELS[i+2]===EXPECTED) y7.push('<b>'+r.row+':</b> "'+esc(plain(cell))+'"');
+        c += '<td class="gone'+exp+'"><span class="st">✗ Not in Option A</span>'+marks(cell)+'</td>';
+      } else if(PART[key]){
+        part++;
+        c += '<td class="part'+exp+'"><span class="st">◐ Partly</span><span class="faded">'+marks(cell)+'</span><span class="lostw">Lost: '+esc(PART[key])+'</span></td>';
+      } else {
+        c += '<td class="kept'+exp+'"><span class="st">✓ In Option A ('+usedBy[key].join(", ")+')</span><span class="faded">'+marks(cell)+'</span></td>';
+      }
+    });
+    c += '</tr>';
+  });
+});
+document.getElementById("tableC").innerHTML = c+"</tbody>";
+document.getElementById("lostSum").innerHTML = 'Option A draws on <b>'+(total-gone)+' of the '+total+'</b> continuum statements. <b>'+gone+'</b> are not in it at all, and <b>'+part+'</b> more lose some words. Option A also gives one level per colour, so where a colour merges several rows (blue merges choosing evidence, quoting and register), a student who is at different levels on those rows gets a single level for all of them.';
+document.getElementById("lostY7").innerHTML = '<li>Year 7 statements not in Option A:</li>'+y7.map(function(s){ return '<li>'+s+'</li>'; }).join("");
 </script>
 </body>
 </html>
