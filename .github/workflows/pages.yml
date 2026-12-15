@@ -22,6 +22,7 @@ on:
       - "FindAndFix.html"
       - "StorySpine.html"
       - "HeroesBumpItUp.html"
+      - "heroes-rubric-ee7107bf6fca.html"
       - "StorySpine.pptx"
       - "Sonnets.html"
       - "PoetryCatchUp.html"
@@ -106,6 +107,7 @@ jobs:
           cp FindAndFix.html dist/
           cp StorySpine.html dist/
           cp HeroesBumpItUp.html dist/
+          cp heroes-rubric-ee7107bf6fca.html dist/
           cp StorySpine.pptx dist/
           cp Sonnets.html dist/
           cp PoetryCatchUp.html dist/

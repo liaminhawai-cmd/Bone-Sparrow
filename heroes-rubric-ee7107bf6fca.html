@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 4 Heroes: rubric options (draft for the team)</title>
+<meta name="robots" content="noindex, nofollow">
+
+<style>
+/* House colours from ELC-Pages/writing-wall.html, same hex values:
+   blue = evidence & metalanguage, green = purpose & interpretation,
+   red = ideas & themes. Each also has its own underline style, so the
+   coding survives a greyscale photocopy and a colour-blind reader. */
+:root{
+  --ink:#1c2333; --muted:#5b6478; --line:#c9d1e0; --bg:#f6f8fc; --card:#fff;
+  --b:#006FC0; --b-soft:#d9ecfa;
+  --g:#008F4C; --g-soft:#dff3d8;
+  --r:#C03A2B; --r-soft:#fbe1d6;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{padding:16px 24px 4px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 6px}
+p{margin:4px 0}
+.note{color:var(--muted);font-size:13px;max-width:1100px}
+.sheet{background:var(--card);margin:12px 24px 24px;padding:16px 18px;border:1px solid var(--line);border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
+.legend span{padding:4px 10px;border-radius:6px;font-weight:600}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:6px 7px;vertical-align:top;font-size:12.5px}
+thead th{background:#eef2f9;font-size:12px}
+th.rowhead{text-align:left;width:150px;background:#f8fafd}
+.band th{font-size:13px;text-align:left;color:#fff}
+.band.b th{background:var(--b)} .band.g th{background:var(--g)} .band.r th{background:var(--r)}
+.cat-b{border-left:6px solid var(--b)} .cat-g{border-left:6px solid var(--g)} .cat-r{border-left:6px solid var(--r)}
+.from{display:block;margin-top:4px;color:var(--muted);font-size:10.5px}
+.plain{display:block;margin-top:3px;color:var(--muted);font-size:10.5px;font-style:italic}
+.empty{color:var(--muted);font-style:italic;font-size:11px}
+.exp{background:#fff8d6}
+mark{color:var(--ink);padding:0 2px;border-radius:2px;text-decoration-thickness:2px;text-underline-offset:2px}
+mark.b{background:var(--b-soft);text-decoration:underline solid var(--b)}
+mark.g{background:var(--g-soft);text-decoration:underline dashed var(--g)}
+mark.r{background:var(--r-soft);text-decoration:underline dotted var(--r)}
+.legend mark{font-weight:600}
+.flags{max-width:1100px;margin:0 24px 24px;font-size:13px}
+.flags li{margin:4px 0}
+@media screen and (max-width:860px){
+  .sheet{margin:8px;padding:10px;overflow-x:auto}
+  table{min-width:900px}
+}
+@media print{
+  @page{size:A3 landscape;margin:10mm}
+  body{background:#fff}
+  header,.flags{display:none}
+  .sheet{margin:0;border:0;padding:0;break-after:page}
+  th,td{font-size:10.5pt}
+  /* Option B is the taller table: measured at 3 A3 pages with 10.5pt, so it
+     prints smaller to stay on one page. */
+  #optB th,#optB td{font-size:9pt;padding:3px 5px}
+  #optB .note{font-size:9pt}
+  tr{break-inside:avoid}
+  .band th,mark,.exp,.cat-b,.cat-g,.cat-r{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<script>
+/* =======================================================================
+   CONTENT BLOCK. All rubric text lives here.
+
+   Mark key words with {b|...} blue evidence & metalanguage,
+   {g|...} green purpose & interpretation, {r|...} red ideas & themes.
+   The marks add colour only: in FULL, the words inside them are still the
+   continuum's exact wording, quoted from
+   School documents/Learning Continuum master sheet (2).xlsx, English tab.
+
+   SYNTH lines are a synthesis written for this unit, NOT continuum wording.
+   Each one names the continuum rows it was built from (SYNTH_FROM).
+   ======================================================================= */
+
+const LEVELS = ["Foundation to Level 2","Levels 3 and 4","Grade 5","Year 6","Year 7","Year 8","Year 9","Year 10"];
+const EXPECTED = "Year 7";
+
+const CATS = {
+  b: "Evidence & metalanguage",
+  g: "Purpose & interpretation",
+  r: "Ideas & themes"
+};
+
+/* Option A: one line per category per level. */
+const SYNTH = {
+ b: [
+  "I can point to a {b|word} or {b|picture} in the text that shows what I mean.",
+  "I can find a {b|detail} in a text and copy the {b|exact words}.",
+  "I can describe what a text shows and use {b|metalanguage}, like ‘heading’ or ‘simile’, to name what I notice. I write in the right {b|tense}.",
+  "I can choose specific {b|details} and include {b|quotes}, with help, to explain my response. I use different {b|types of verbs}.",
+  "I can choose {b|evidence} and explain the relevance of each {b|quote}, using {b|written, not spoken, word choices}.",
+  "I can {b|embed quotes} in my sentences, explain how different types of {b|evidence} add authority, and choose {b|words that set my tone}.",
+  "I can {b|embed quotes} within explanation sentences and explain how {b|language choices} influence an audience, in a {b|formal register}.",
+  "I can {b|embed multiple quotes} to justify my interpretation, using {b|detailed nominal groups} and {b|analytic verbs}."
+ ],
+ g: [
+  "I can say what a text is about and {g|where it comes from}.",
+  "I can say {g|who a text is for} and what one part of it, like a {g|heading}, does.",
+  "I can describe the {g|purpose} of a text type and how its {g|structure} helps me understand it.",
+  "I can describe how authors try to {g|influence their audience}, and how {g|structure} can suit a different {g|purpose}.",
+  "I can explain how {g|structure and language} influence an audience, and describe a text’s {g|audience, purpose and context}.",
+  "I can find the author’s {g|point of view}, judge how {g|credible} a text is, and analyse how structure varies for {g|purpose and audience}.",
+  "I can analyse how {g|structure is arranged for effect}, and how {g|visual language} strengthens a text’s message.",
+  "I can evaluate {g|innovative uses of structure} and the {g|impact on audiences} of how a text is put together."
+ ],
+ r: [
+  "I can say {r|how a text makes me feel}.",
+  "I can say {r|what a text is mostly about}.",
+  "I can describe the {r|main points} of a text and how it shows {r|events and people}.",
+  "I can summarise the {r|key ideas} of a text in my own words.",
+  "I can bring together {r|key ideas from several texts} and recognise that texts reflect {r|different viewpoints}.",
+  "I can describe how authors {r|depict events and people} from {r|different viewpoints}.",
+  "I can compare how {r|people and issues are represented} in different texts, and explain how a text explores {r|issues in our own lives}.",
+  "I can compare {r|perspectives and representations}, and analyse how texts express {r|values and beliefs}."
+ ]
+};
+
+const SYNTH_FROM = {
+ b: ["plain line, below the continuum","plain line, below the continuum",
+     "Using evidence 5, Evaluating texts 5, Voice and register 5",
+     "Using evidence 6, Use of evidence 6, Voice and register 6",
+     "Using evidence 7, Use of evidence 7, Voice and register 7",
+     "Use of evidence 8, Evaluating texts 8, Voice and register 8",
+     "Using evidence 9, Use of evidence 9, Voice and register 9",
+     "Using evidence 10, Use of evidence 10, Voice and register 10"],
+ g: ["plain line, below the continuum","plain line, below the continuum",
+     "Interpreting texts 5, Organisation of texts 5",
+     "Interpreting texts 6, Organisation of texts 6",
+     "Interpreting texts 7, Organisation of texts 7",
+     "Interpreting texts 8, Organisation of texts 8",
+     "Organisation of texts 9, Reading visual language 9",
+     "Organisation of texts 10, Reading visual language 10"],
+ r: ["plain line, below the continuum","plain line, below the continuum",
+     "Comprehension of texts 5, Using evidence 5",
+     "Comprehension of texts 6",
+     "Comprehension of texts 7, Using evidence 7",
+     "Using evidence 8",
+     "Interpreting texts 9, Evaluating texts 9",
+     "Interpreting texts 10, Evaluating texts 10, Comprehension of texts 10"]
+};
+
+/* Option B: every relevant continuum row, exact wording, Grade 5 to Year 10
+   (continuum columns 5 to 10). null = the continuum has no wording there.
+   The two early rungs use the Option A plain lines for the whole band. */
+const FULL = [
+ { cat:"b", strand:"Reading and Viewing", row:"Using evidence", cells:[
+  "I can describe the {r|depiction} of events, characters and settings in texts and explain my {g|responses} to them",
+  "I can select specific {b|details} from texts to develop and explain my own {g|responses}",
+  "I can select and use {b|evidence} from texts to explain my {g|response} to it, recognising that texts reflect different {r|viewpoints}",
+  "I can select {b|evidence} from texts to describe how authors {r|depict} events, situations, and people from different {r|viewpoints}",
+  "I can select {b|evidence} from texts to explain how {b|language choices} {g|influence an audience}",
+  "I can select {b|evidence} from texts to develop and justify my {g|interpretations}" ]},
+ { cat:"b", strand:"Writing", row:"Use of evidence", cells:[
+  null,
+  "I can include {b|quotes} in an explanation with teacher guidance",
+  "I can explain the relevance of a {b|quote}",
+  "I can {b|embed quotes} into sentences",
+  "I can correctly {b|embed quotes} within an explanation sentence",
+  "I can correctly {b|embed multiple quotes} into an explanation" ]},
+ { cat:"b", strand:"Reading and Viewing", row:"Understanding language devices", cells:[
+  "I can describe the meaning of different {b|similes and metaphors}",
+  "I can explain how {b|rhymes} can add to descriptions in writing",
+  "I can explain the meaning of {b|non-literal language} in narrative and poetic texts",
+  "I can explain the {g|effect} of descriptions, different {b|sentence types} and {b|figurative language}",
+  "I can analyse the way {b|writing techniques} work together to convey {r|ideas} and feelings",
+  "I can explain how different texts use {b|language devices} to explore similar {r|ideas}." ]},
+ { cat:"b", strand:"Writing", row:"Voice and register", cells:[
+  "I can write using the correct relevant {b|tense}",
+  "I can use different {b|types of verbs} in my writing (existing, doing, thinking, feeling)",
+  "I can change my {b|choice of words} to be appropriate for spoken and written texts",
+  "I can change my {b|word choice} to alter the {g|tone} of written and spoken texts",
+  "I can write using a {b|formal register}",
+  "I can use {b|detailed nominal groups} and {b|analytic verbs} in non-fiction writing" ]},
+
+ { cat:"g", strand:"Reading and Viewing", row:"Interpreting texts", cells:[
+  "I can describe the {g|purpose} of different text types",
+  "I can describe the way authors try to {g|influence their audience}",
+  "I can explain how the {g|structure} and {b|language} used in a text helps {g|influence the audience}",
+  "I can find the author’s {g|point of view} in a text and evaluate how {g|credible} the text is",
+  "I can compare the way people and {r|issues} are {r|represented} in different texts",
+  "I can compare {r|perspectives}, {r|representations} and {b|evidence} used within texts" ]},
+ { cat:"g", strand:"Reading and Viewing", row:"Organisation of texts", cells:[
+  "I can describe how a text’s {g|structure} helps me understand the text",
+  "I can describe how {g|text structure} can achieve a different {g|purpose} and {g|effect}",
+  "I can describe complex {g|text structures} and their {g|audience, purpose, and context}",
+  "I can analyse the {g|structures} of written, spoken and other texts and how these vary for different {g|purpose and audiences}",
+  "I can analyse the ways that {g|text structure} can be manipulated for {g|effect}",
+  "I can evaluate how {g|text structure} can be used in innovative ways by different authors" ]},
+ { cat:"g", strand:"Reading and Viewing", row:"Reading visual language", cells:[
+  "I can explain a sequence of images in print texts and how they affect viewers {g|interpretations}",
+  "I can identify and explain how analytical images support understanding of verbal information in {g|factual and persuasive texts}",
+  "I can describe the {g|point of view}, {g|angle and framing} of an image",
+  "I can investigate how visual and multimodal texts draw on other texts or images to {g|enhance meaning}",
+  "I can analyse how visual language helps to strengthen {r|ideas and opinions}",
+  "I can evaluate the {g|impact on audiences} of different choices in how images are {r|represented}" ]},
+
+ { cat:"r", strand:"Reading and Viewing", row:"Comprehension of texts", cells:[
+  "With guidance, I can describe the {r|main points} from different texts",
+  "I can summarise {r|key ideas} from basic texts in my own words",
+  "I can synthesise {r|key ideas} from multiple texts in my own words",
+  "I can discuss how literary texts rely on our knowledge of other texts",
+  null,
+  "I can compare the information, {r|ideas and values} between texts" ]},
+ { cat:"r", strand:"Reading and Viewing", row:"Evaluating texts", cells:[
+  "I can use {b|metalanguage} to discuss the {g|effect} of texts on the reader",
+  "I can describe how {b|repetition, emphasis and metaphor} can influence the way a reader feels",
+  "I can use {b|examples} from the text to discuss how language helps to create {r|character}",
+  "I can explain how different types of {b|evidence} can add {g|authority} to a text",
+  "I can explain how a text explores {r|issues} that relate to our own lives",
+  "I can analyse how specific texts express certain {r|values and beliefs}" ]}
+];
+</script>
+
+<header>
+  <h1>Unit 4 Heroes and champions: two rubric options</h1>
+  <p class="note">Draft for the team. Both options use the house writing-wall colours and climb from Foundation to Level 2 up to Year 10, the way the Humanities walls do. The expected standard, Year 7, is shaded. Print: A3 landscape, one option per page.</p>
+</header>
+
+<section class="sheet" id="optA">
+  <h2>Option A: synthesised rubric, three categories</h2>
+  <p class="note">One line per category per level. These lines are a synthesis written for this unit, <b>not continuum wording</b>; the continuum rows each line draws on are named underneath it, so the exact wording can always be checked.</p>
+  <div class="legend" id="legendA"></div>
+  <table id="tableA"></table>
+</section>
+
+<section class="sheet" id="optB">
+  <h2>Option B: full continuum rubric, key words highlighted</h2>
+  <p class="note">Every relevant row of the school's Learning Continuum (English), <b>exact wording</b>, grouped under the three categories. Key words are highlighted in the colour of the category they belong to, wherever they appear, so a green row can still carry a red word. The two early rungs below the continuum use the same plain lines as Option A, one per band.</p>
+  <div class="legend" id="legendB"></div>
+  <table id="tableB"></table>
+</section>
+
+<ul class="flags">
+  <li><b>Exact wording.</b> Option B quotes the continuum exactly, including its own small slips ("viewers interpretations", the full stop after "similar ideas."). Option A rewords by design.</li>
+  <li><b>Gaps in the continuum.</b> "Use of evidence" has no Grade 5 wording, and "Comprehension of texts" has none at Year 9. Those cells say so instead of being filled in.</li>
+  <li><b>The commentary ladder.</b> In the notes file the ladder uses four rows. Under three colours, Interpreting texts and Organisation of texts become green, and Using evidence and Voice and register become blue. Red (ideas and themes) has no row of its own in that ladder yet: its Year 9 and 10 "representation" lines sit inside Interpreting texts. If the team picks Option A, the ladder's annotations would be recoloured and a red row added.</li>
+  <li><b>Past the wall.</b> The continuum goes on to column 11, for example Evaluating texts: "I can explain why the interpretation of a text differs for different historical and social groups". Not shown, since the ladder stops at Year 10.</li>
+</ul>
+
+<script>
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function marks(s){ return esc(s).replace(/\{([bgr])\|([^}]*)\}/g, function(_,k,t){ return '<mark class="'+k+'" title="'+CATS[k]+'">'+t+'</mark>'; }); }
+function legend(id){
+  document.getElementById(id).innerHTML = Object.keys(CATS).map(function(k){
+    var u = {b:"solid underline", g:"dashed underline", r:"dotted underline"}[k];
+    return '<span><mark class="'+k+'">'+CATS[k]+'</mark> <small>('+u+')</small></span>';
+  }).join("");
+}
+function headRow(first){
+  return '<thead><tr><th class="rowhead">'+first+'</th>'+LEVELS.map(function(l){
+    return '<th'+(l===EXPECTED?' class="exp"':'')+'>'+l+(l===EXPECTED?'<br><small>expected</small>':'')+'</th>';
+  }).join("")+'</tr></thead>';
+}
+
+/* Option A */
+legend("legendA");
+var a = headRow("Category")+"<tbody>";
+Object.keys(CATS).forEach(function(k){
+  a += '<tr><th class="rowhead cat-'+k+'"><mark class="'+k+'">'+CATS[k]+'</mark></th>';
+  SYNTH[k].forEach(function(line,i){
+    var cls = LEVELS[i]===EXPECTED ? ' class="exp"' : '';
+    a += '<td'+cls+'>'+marks(line)+'<span class="from">from: '+SYNTH_FROM[k][i]+'</span></td>';
+  });
+  a += '</tr>';
+});
+document.getElementById("tableA").innerHTML = a+"</tbody>";
+
+/* Option B */
+legend("legendB");
+var b = headRow("Continuum row")+"<tbody>";
+Object.keys(CATS).forEach(function(k){
+  var rows = FULL.filter(function(r){ return r.cat===k; });
+  b += '<tr class="band '+k+'"><th colspan="'+(LEVELS.length+1)+'">'+CATS[k]+'</th></tr>';
+  rows.forEach(function(r,ri){
+    b += '<tr><th class="rowhead cat-'+k+'">'+r.row+'<span class="from">'+r.strand+'</span></th>';
+    if(ri===0){
+      [0,1].forEach(function(i){
+        b += '<td rowspan="'+rows.length+'">'+marks(SYNTH[k][i])+'<span class="plain">plain line, below the continuum</span></td>';
+      });
+    }
+    r.cells.forEach(function(c,i){
+      var cls = LEVELS[i+2]===EXPECTED ? ' class="exp"' : '';
+      b += '<td'+cls+'>'+(c===null ? '<span class="empty">no continuum wording at this level</span>' : marks(c))+'</td>';
+    });
+    b += '</tr>';
+  });
+});
+document.getElementById("tableB").innerHTML = b+"</tbody>";
+</script>
+</body>
+</html>
