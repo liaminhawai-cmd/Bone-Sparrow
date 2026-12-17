@@ -59,6 +59,13 @@ summary{cursor:pointer;font-weight:800;color:var(--purple);min-height:40px;displ
 a{color:#0b57d0}
 .focus{font-weight:800;color:var(--purple);font-size:1.05em;margin-bottom:.5em}
 .qs th{width:32%;font-weight:800}
+.lvls{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.5em}
+.lvls button{min-height:40px;border:1px solid var(--line);border-radius:999px;background:#efe8dc;color:var(--ink);padding:.2em .9em;font-weight:700;cursor:pointer}
+.lvls button[aria-pressed="true"]{background:var(--purple);color:#fff;border-color:var(--purple)}
+.rub h3{font-size:.95em;margin:.8em 0 .2em}
+.rub h3.o{color:var(--o)} .rub h3.g{color:var(--g)} .rub h3.b{color:var(--b)}
+.rub p{margin:0 0 .2em}
+.rub .plainline{color:var(--muted);font-style:italic}
 .qs .o{color:var(--o)} .qs .g{color:var(--g)} .qs .b{color:var(--b)}
 .lv{border:1px solid var(--line);border-radius:.5em;margin:.7em 0;overflow:hidden}
 .lv h3{background:#e5e0ec;padding:.35em .7em;font-size:.95em;display:flex;align-items:center;gap:.6em}
@@ -103,9 +110,11 @@ a{color:#0b57d0}
       <div class="tabs" role="tablist">
         <button role="tab" id="t-ctx" aria-selected="true" aria-controls="p-ctx">Context</button>
         <button role="tab" id="t-txt" aria-selected="false" aria-controls="p-txt">The text</button>
+        <button role="tab" id="t-rub" aria-selected="false" aria-controls="p-rub">Rubric</button>
       </div>
       <div class="scroll" id="p-ctx" role="tabpanel" aria-labelledby="t-ctx"></div>
       <div class="scroll text" id="p-txt" role="tabpanel" aria-labelledby="t-txt" hidden></div>
+      <div class="scroll rub" id="p-rub" role="tabpanel" aria-labelledby="t-rub" hidden></div>
     </section>
     <section class="col right"><div class="scroll" id="right"></div></section>
   </div>
@@ -1149,6 +1158,65 @@ const TEXTS = [
  }
 ];
 const PASSWORD = "legend";
+const RUBRIC = {
+ "levels": [
+  "Level 6",
+  "Level 7",
+  "Level 8",
+  "Level 9"
+ ],
+ "note": "Three rows of the school's Reading assessment criteria (draft 2027), word for word. Level 7 is Year 7 expected.",
+ "rows": [
+  {
+   "k": "o",
+   "name": "Comprehension strategies",
+   "cells": [
+    "I can use comprehension strategies to connect and compare ideas from a variety of sources to build literal and inferred meanings",
+    "I can use comprehension strategies to analyse and summarise information and ideas from complex texts",
+    "I can use comprehension strategies to interpret and evaluate ideas in texts",
+    "I can use comprehension strategies to compare and contrast ideas and opinions within and between texts"
+   ],
+   "plain": [
+    "I can link ideas from different texts and work out what they mean.",
+    "I can sum up the main ideas of a hard text and say what they show.",
+    "I can say what a text's ideas mean, and judge them.",
+    "I can show where texts agree and where they disagree."
+   ]
+  },
+  {
+   "k": "g",
+   "name": "Texts in context",
+   "cells": [
+    "I can examine how media texts represent ideas and events in ways that reflect their context",
+    "I can explain the ideas and issues in texts, and how we read them is shaped by context and technology.",
+    "I can describe how representations of people, places and events in a text reflect its context",
+    "I can analyse how representations of people, places, events and concepts reflect the context in which a text was created"
+   ],
+   "plain": [
+    "I can show how a text reflects when and where it was made.",
+    "I can explain a text's ideas, and how our own time changes the way we read it.",
+    "I can explain how the way a text shows people and events comes from its time and place.",
+    "I can explain in detail how a text's picture of people and ideas comes from its time and place."
+   ]
+  },
+  {
+   "k": "b",
+   "name": "Language for purpose and audience",
+   "cells": [
+    "I can identify and compare the audience and purpose of different texts",
+    "I can describe the relationship between language, audience and purpose",
+    "I can explain and demonstrate the use of language, quotations and evidence to influence an audience",
+    "I can analyse and demonstrate how language features are used to convey opinions and influence an audience"
+   ],
+   "plain": [
+    "I can say who a text is for and why, and compare two texts.",
+    "I can explain how the words suit who the text is for and why.",
+    "I can use quotes to show how the words try to persuade the reader.",
+    "I can explain how word choices carry opinions and persuade the reader."
+   ]
+  }
+ ]
+};
 /* ===================== END CONTENT BLOCK ===================== */
 
 const $ = id => document.getElementById(id);
@@ -1164,11 +1232,21 @@ $("pick").addEventListener("change", e => { location.hash = e.target.value; });
 window.addEventListener("hashchange", show);
 
 function tab(which) {
-  const c = which === "ctx";
-  $("t-ctx").setAttribute("aria-selected", c); $("t-txt").setAttribute("aria-selected", !c);
-  $("p-ctx").hidden = !c; $("p-txt").hidden = c;
+  for (const k of ["ctx", "txt", "rub"]) { $("t-" + k).setAttribute("aria-selected", k === which); $("p-" + k).hidden = k !== which; }
 }
-$("t-ctx").onclick = () => tab("ctx"); $("t-txt").onclick = () => tab("txt");
+for (const k of ["ctx", "txt", "rub"]) $("t-" + k).onclick = () => tab(k);
+
+// the rubric tab: one level at a time, like the Humanities walls. Level 7 is Year 7 expected.
+let lvl = 1;
+function rub() {
+  $("p-rub").innerHTML = '<div class="lvls" role="group" aria-label="Level">' +
+    RUBRIC.levels.map((l, i) => `<button type="button" aria-pressed="${i === lvl}" data-i="${i}">${esc(l)}</button>`).join("") + "</div>" +
+    `<h2>${esc(RUBRIC.levels[lvl])}${lvl === 1 ? " · Year 7 expected" : ""}</h2>` +
+    RUBRIC.rows.map(r => `<h3 class="${r.k}">${CRIT[r.k].glyph} ${esc(r.name)}</h3><p>${esc(r.cells[lvl])}</p><p class="plainline">${esc(r.plain[lvl])}</p>`).join("") +
+    `<p class="src">${esc(RUBRIC.note)} The plain line under each one is ours.</p>`;
+  $("p-rub").querySelectorAll(".lvls button").forEach(b => b.onclick = () => { lvl = +b.dataset.i; rub(); $("p-rub").querySelector('.lvls button[aria-pressed="true"]').focus(); });
+}
+rub();
 
 function show() {
   cur = TEXTS.find(t => t.slug === location.hash.slice(1)) || TEXTS[0];
